@@ -9,5 +9,3 @@ Take the complete graph on vertices $0,1,2,3,4$. Replace the edge $01$ with the 
 Deleting $2,3,4$ leaves a path. If two original vertices are deleted, the three surviving original vertices give a triangle or a triangle with one edge replaced by the length-three path. If either new vertex is deleted, at least four original vertices survive, and among them is a triangle avoiding edge $01$. Thus the minimum transversal has size three. The stated bound permits two. Deleting vertex $5$ leaves a four-clique, which explains why the graph satisfies the hypotheses of the proposed extension and falls outside the authors’ vertex-critical theorem.
 
 The exact verifier prints `n = 7, chromatic number = 4, transversal = 3, proposed bound = 2`. It enumerates colorings, vertex deletions and all simple odd cycles without additional Python packages. Run `python check.py` in this directory and `lake build` at the repository root. Lean checks the negation of the original extension on finite simple graphs. The proof uses only `propext`, `Classical.choice` and `Quot.sound`.
-
-Found with GPT-6 (Codex).

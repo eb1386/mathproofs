@@ -43,5 +43,3 @@ It also verifies zero constant terms for all numerators. Since $D(0,t)=1$, uniqu
 ## Verification
 
 Run `python check.py` in this directory and `lake build` at the repository root. The Python verifier uses the standard library and prints `42 forbidden sets, 16 distinct distributions`. It also checks all permutations through length eight directly. Lean verifies the polynomial identities over any commutative ring and uniqueness of the power series solution. The correspondence from permutations to profiles has an independently reviewed written proof. The full combinatorial theorem carries the label **exact check, not lean checked yet**.
-
-Found with GPT-6 (Codex).

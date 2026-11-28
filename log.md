@@ -1,3 +1,4 @@
+2026-11-27 corrected the closing lines of both result pages.
 2026-11-27 added the 42 forbidden-set distributions for elizalde, rivera and zhuang’s problem 4.2.
 2026-11-27 added the seven-vertex counterexample to the proposed esperet–stehlík extension.
 2026-11-27 added the repository and pinned Lean and Mathlib.
