@@ -17,3 +17,7 @@ lean_lib «erz-three-patterns» where
 @[default_target]
 lean_lib «parking-excedance-zero-limit» where
   roots := #[`«parking-excedance-zero-limit».Proof]
+
+@[default_target]
+lean_lib «xie-xu-eight-points» where
+  roots := #[`«xie-xu-eight-points».Proof]

@@ -1,3 +1,4 @@
+2026-11-27 added the eight-element antipodal inequality and its weighted rank-five consequence.
 2026-11-27 corrected equation rendering in the parking-function proof.
 2026-11-27 added the limiting law and nearest nonreal zeros of parking-function excedance polynomials.
 2026-11-27 corrected the closing lines of both result pages.
