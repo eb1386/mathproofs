@@ -204,7 +204,62 @@ def check_local_disk(poly, z, r, tail):
     assert abs(poly.derivative()(z)) * r > abs(poly(z)) + remainder + tail
 
 
+def check_rotation(n):
+    spaces = n + 1
+    trials = 0
+    for word in product(range(spaces), repeat=n):
+        counts = Counter(word)
+        levels = [0]
+        for index in range(spaces):
+            levels.append(levels[-1] + counts[index] - 1)
+        ring = levels[:-1]
+        start = ring.index(min(ring))
+        rotated = sorted((index - start) % spaces for index in word)
+        if any(value > rank for rank, value in enumerate(rotated)):
+            raise AssertionError("rotation did not give a parking word")
+        actual = sum(rank - value for rank, value in enumerate(rotated))
+        formula = sum(ring) - spaces * min(ring) - start
+        if actual != formula:
+            raise AssertionError((word, actual, formula))
+        trials += 1
+    return trials
+
+
+def check_permutations(n):
+    perms = list(permutations(range(n)))
+    exc = {s: sum(j > i for i, j in enumerate(s)) for s in perms}
+    eulerian = Counter(exc.values())
+    for k in range(n):
+        sliced = sum((-1)**j * comb(n+1, j) * (k+1-j)**n for j in range(k+2))
+        if sliced != eulerian[k]:
+            raise AssertionError(("slice", n, k))
+    boards = 0
+    for board in combinations_with_replacement(range(n), n):
+        if any(value > rank for rank, value in enumerate(board)):
+            continue
+        cells = [(i, j) for j, b in enumerate(board) for i in range(b, j)]
+        hits = {s: sum(board[j] <= i < j for i, j in enumerate(s)) for s in perms}
+        expected, forced = Counter(), Counter()
+        for s in perms:
+            expected[(exc[s], hits[s])] += n * hits[s]
+            for i, j in cells:
+                values = list(s)
+                k = s.index(j)
+                values[i], values[k] = values[k], values[i]
+                t = tuple(values)
+                forced[(exc[t], hits[t])] += 1
+                if max(abs(exc[t]-exc[s]), abs(hits[t]-hits[s])) > 2:
+                    raise AssertionError("transposition changed more than two hits")
+        if expected != forced:
+            raise AssertionError(("forced-cell identity", n, board))
+        boards += 1
+    return boards
+
+
 def main():
+    words = sum(check_rotation(n) for n in range(1, 6))
+    boards = sum(check_permutations(n) for n in range(1, 6))
+    print(f"rate replay: {words} circular words, {boards} boards")
     if not __debug__:
         raise RuntimeError("run without -O so every interval comparison is checked")
     board_limit = 6

@@ -16,6 +16,8 @@ Here $`z_\pm`$ are the two zeros of $`L`$ in $`|z|<17`$. Each is simple and lies
 
 Exact Sturm counts found zero nonreal roots at lengths 1 through 16, two at 17 through 29, four at 30 through 43, six at 44 through 54 and eight at length 55. These counts are for distinct roots.
 
+The error in each nearest-root approximation is quantitative. For either limiting root z, the corresponding zero is 1+z/√n+O(log(n+1)/n). The proof below also gives a uniform rate on each fixed complex disk for the normalized transform.
+
 ## Reproduce the checks
 
 For the full theorem the verification status is **exact check, not lean checked yet**. The asymptotic claims have a written proof below. The Python verifier uses integer and rational arithmetic for finite counts and rigorous ball enclosures for the analytic certificate. The Lean file proves the finite coupling identity and its exact conditional mean. [Python verifier](check.py) · [Lean proof](Proof.lean)
@@ -113,3 +115,49 @@ The polynomial can be computed without enumerating $`n^n`$ words. For $`m\ge0`$,
 Let $`r_\ell`$ count placements of $`\ell`$ nonattacking rooks in the ordinary cells. The same count is $`\sum_\ell r_\ell(m)_{n-\ell}`$, with falling factorials for the extra rows. Summing over $`m\ge0`$ with weight $`t^m`$ and multiplying by $`(1-t)^{n+1}`$ yields $`\sum_\ell r_\ell(n-\ell)!t^{n-\ell}(1-t)^\ell`$. In each labelled permutation, sum the weights over subsets of its ordinary hits. If it has $`q`$ ordinary hits, their total weight is $`t^{n-q}(t+(1-t))^q=t^{n-q}`$, the required excedance weight. Dividing by the factorials of the letter multiplicities gives the contribution from distinct rearrangements. This identifies $`S_n(m)`$ as the sum of the above row products divided by those factorials.
 
 In processing preference values in increasing order, let $`h`$ be the count of earlier letters minus the count of earlier preference values. A new multiplicity $`a`$ gives height $`j=h+a-1`$ and contributes $`\binom{m+h+a}{a}=\binom{m+j+1}{j-h+1}`$. Parking is equivalent to nonnegative heights and final height zero. The checker sums the corresponding walks for $`0\le m,n\le55`$. It recovers $`[t^k]P_n(t)=\sum_{i=0}^k(-1)^i\binom{n+1}{i}S_n(k-i)`$. Removing the gcd with the derivative gives the square-free part. Sturm variations at $`-\infty`$ and $`+\infty`$ count its real roots, and subtraction from its degree gives the finite counts above. Literal enumeration of all parking words agrees through $`n=6`$. The conditional-moment checks cover all 196 sorted boards and 18,248 labelled parking words over $`1\le n\le6`$. The circular-orbit and area inequalities cover all 1,441 preference orbits over $`1\le n\le5`$.
+
+## Replacing permutation hits by their mean
+
+For a fixed sorted parking word b let A be its area, E the excedance count of an independent uniform permutation, and D the number of its hits on the A board cells. Write μ=A/n and c=(n−1)/2. For 0≤s≤1 put
+
+$$
+U_s=(E-c-(1-s)\mu-sD)/\sqrt n.
+$$
+
+The conditional mean of D is μ. Given a permutation σ and a specified board cell (i,j), swap the images at i and at the preimage of j, producing Tᵢⱼσ. Every permutation with image j at i has exactly n preimages under this operation. Thus for any function f of the permutation,
+
+$$
+\mathbb E[(D-\mu)f(\sigma)\mid b]
+=n^{-1}\sum_{(i,j)\ \mathrm{on\ board}}
+\mathbb E[f(T_{ij}\sigma)-f(\sigma)\mid b].
+$$
+
+Both E and D change by at most two under a transposition. For |z|≤R this bounds the absolute difference of the two exponentials for f=exp(zUₛ) by (4R/√n)exp(4R/√n)exp(R|Uₛ|). Differentiate the finite expectation of exp(zUₛ) in s. The derivative has the extra factor −z/√n. The resulting absolute bound is a constant depending on R times
+
+$$
+n^{-2}\mathbb E[A\exp(R|U_s|)]=O_R(n^{-1/2}).
+$$
+
+Indeed the previously established Gaussian tails give a uniform second moment for A/n^{3/2} and uniform exponential moments for |U₁|. The variable U₀ is a sum of the centered permutation excedance and the negative normalized area, each with uniform Gaussian tails. The first has the permutation exposure bounded-difference estimate, and the second the circular empirical-process bound. Convexity of the exponential applied to Uₛ=(1−s)U₀+sU₁ and Cauchy–Schwarz give the displayed uniform bound. Integration from zero to one shows that replacing D by μ changes the transform by O_R(1/√n). With that replacement, the area and permutation transforms factor by independence.
+
+## The Eulerian factor
+
+The excedance count of a uniform permutation has the same law as the integer part of the sum of n independent Uniform[0,1] variables. Indeed the volume of the unit-cube slice between successive integer sums k and k+1, found by inclusion-exclusion at the coordinate upper bounds, is the Eulerian number divided by n!. With centering c for the integer part and n/2 for the sum, their difference has absolute value at most 1/2. After division by √n, the bounded rounding error changes the exponential transform on |z|≤R by O_R(1/√n), using the uniform exponential moments of the centered sum. The transform of that sum is the nth power of sinh(z/(2√n))/(z/(2√n)). Taylor expansion at zero, with the removable value at z=0 filled in, gives exp(z²/24)+O_R(1/n).
+
+## The area factor
+
+Put N=n+1. In the circular construction, draw n uniform preferences by binning independent uniform variables on [0,1] in N equal intervals. Define Xⱼ as the number of draws at most j/N, less j, for 0≤j≤N. Thus X₀=0 and X_N=−1. Take r to be the first index attaining the minimum among X₀,…,X_{N−1}. Starting after the first r bins gives rotated prefix sums
+
+$$
+X_{(j+r)\bmod N}-X_r-\mathbf{1}_{j+r\ge N},\qquad 0\le j<N.
+$$
+
+They are nonnegative: an index strictly before r has integer height strictly larger than Xᵣ. Conversely any rotation with this property begins at the first minimum. Its word is a parking word. Summing these heights gives the exact area A=∑_{j<N}Xⱼ−N min_{j<N}Xⱼ−r. As in the original proof, rotation produces the uniform labelled parking word.
+
+Let αₙ(t) be the centered uniform empirical counting process divided by √n. Then Xⱼ/√n=αₙ(j/N)−j/(N√n). The KMT coupling of Chassaing and Marckert, Theorem 4.3, puts αₙ and a standard Brownian bridge Bₙ on one space with supremum error of L² norm O(log(n+1)/√n). This follows by integrating the theorem's exponential tail. Replacing a Brownian bridge by its values on the left endpoints of these N equal subintervals costs O(√(log(N+1)/N)) in the same supremum L² norm. To see this, represent the bridge as W(t)−tW(1), use reflection and a union bound over all intervals for the within-interval Brownian increments and add |W(1)|/N. The functional integral minus minimum is 2-Lipschitz in supremum norm. The left-step version of the grid has exactly the grid mean as its integral and grid minimum as its infimum. The drift term and r/N cost at most a constant divided by √n. Thus A/(N√n) differs in L² by O(log(n+1)/√n) from the integral of Bₙ minus its minimum. Vervaat's rotation theorem identifies the latter with the area B of a standard Brownian excursion. Replacing N by n in the normalization preserves this rate by the uniform area second moment. [Chassaing and Marckert, Theorems 4.3 and 4.7](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v8i1r14/pdf/)
+
+For |z|≤R, the difference of the two Laplace transforms is at most R times the L² coupling error times the L² norm of exp(R A/n^{3/2})+exp(RB). Both exponential moments are bounded by the Gaussian tails in the original limiting proof. The permutation factor and the replacement estimate therefore give the stated rate for the full complex transform.
+
+## Displacement of the closest roots
+
+The certified winding calculations above give two simple closest roots, isolated from all other zeros. The earlier locally uniform limit gives one root of the normalized transforms in each of two fixed small disks for all sufficiently large n. In either disk the magnitude of the limit is at least a positive constant times the distance to its simple root, after shrinking the disk if necessary. At the zero of the approximating transform its limiting value has magnitude O(log(n+1)/√n). Hence the zero in the scaled variable differs from z by O(log(n+1)/√n). Applying the exponential map divided in the exponent by √n gives the stated displacement in the polynomial variable.

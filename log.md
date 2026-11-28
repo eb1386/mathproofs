@@ -1,3 +1,4 @@
+2026-11-27 added a convergence rate for the two nearest parking-function zeros.
 2026-11-27 added the fully formal exclusion of constant off-peak autocorrelation +2 at period 33,895,686.
 2026-11-27 added the order-sharp bound for a second small color class in projective quadrangulations.
 2026-11-27 added the eight-element antipodal inequality and its weighted rank-five consequence.
