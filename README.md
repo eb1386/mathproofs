@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: full automorphism and multiplier groups of the classical twin-prime-power designs, with the known order-16 exception (ó catháin–stafford, conjecture 1; ó catháin, problem 41). [link](twin-prime-power-automorphisms/). exact check, not lean checked yet
 - proved: nonexistence at period 4,355 in baumert and gordon’s cyclic hadamard difference-set table (arxiv math/0304502, table 5). [link](cyclic-hadamard-4355/). lean checked
 - proved: nonexistence at period 9,215 in baumert and gordon’s cyclic hadamard difference-set table (arxiv math/0304502, table 5). [link](cyclic-hadamard-9215/). exact check, not lean checked yet
 - proved: small color classes on nonorientable surfaces in nakamoto and ozeki’s questions 17 and 18 (ajc 67, 2017). [link](nakamoto-ozeki-nonorientable-coloring/). exact check, not lean checked yet
