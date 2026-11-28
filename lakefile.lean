@@ -21,3 +21,7 @@ lean_lib «parking-excedance-zero-limit» where
 @[default_target]
 lean_lib «xie-xu-eight-points» where
   roots := #[`«xie-xu-eight-points».Proof]
+
+@[default_target]
+lean_lib «nakamoto-ozeki-projective-coloring» where
+  roots := #[`«nakamoto-ozeki-projective-coloring».Proof]
