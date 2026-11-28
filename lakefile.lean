@@ -13,3 +13,7 @@ lean_lib «esperet-stehlik-transversal» where
 @[default_target]
 lean_lib «erz-three-patterns» where
   roots := #[`«erz-three-patterns».Proof]
+
+@[default_target]
+lean_lib «parking-excedance-zero-limit» where
+  roots := #[`«parking-excedance-zero-limit».Proof]
