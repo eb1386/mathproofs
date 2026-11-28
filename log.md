@@ -1,3 +1,4 @@
+2026-11-28 added a smaller rank-five counterexample for the dual chow polynomials.
 2026-11-28 determined the automorphism and multiplier groups of the classical twin-prime-power designs.
 2026-11-28 added the cyclic hadamard difference-set obstruction at period 4,355.
 2026-11-27 added the two-shift obstruction at cyclic hadamard period 9,215.
