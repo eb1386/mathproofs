@@ -25,3 +25,7 @@ lean_lib «xie-xu-eight-points» where
 @[default_target]
 lean_lib «nakamoto-ozeki-projective-coloring» where
   roots := #[`«nakamoto-ozeki-projective-coloring».Proof]
+
+@[default_target]
+lean_lib «perfect-binary-33895686» where
+  roots := #[`«perfect-binary-33895686».Proof]
