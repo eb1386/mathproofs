@@ -1,3 +1,4 @@
+2026-11-28 added the cyclic hadamard difference-set obstruction at period 4,355.
 2026-11-27 added the two-shift obstruction at cyclic hadamard period 9,215.
 2026-11-27 added the sharp width bound for singleton and small color classes on nonorientable surfaces.
 2026-11-27 added the cyclic hadamard difference-set obstruction at period 9,423 and its abelian extension.
