@@ -1,3 +1,4 @@
+2026-11-28 added the order-155 dickson square image and its fully verified degree-five inequivalences.
 2026-11-28 corrected the display of two multiplier group formulas in the difference cube proof.
 2026-11-28 solved krčadinac’s questions 5 and 6 on equivalence of difference cubes.
 2026-11-28 added the complete five- and seven-family ternary difference-set comparisons.

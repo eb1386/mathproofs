@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: the order-155 dickson polynomial gives a 243-point example outside all seven patterns tested by ding, pott and wang (arxiv 1305.1831, concluding remark 1). [link](dickson-order-155/). lean checked
 - proved: difference cubes of dimension three or more determine their group and difference set up to the stated relabelings (krčadinac, dagstuhl questions 5 and 6). [link](difference-cube-reconstruction/). lean checked
 - proved: the five- and seven-family ternary skew hadamard difference-set conjectures (ding, wang and xiang, arxiv math/0609586, conjecture 4.3 and ding, pott and wang, arxiv 1305.1831, conjecture 1). [link](ternary-skew-difference-sets/). exact check, not lean checked yet
 - proved: a 22,721,911-element counterexample improving davis’s size bound for caiolo, ferroni and hoster’s conjecture 7.3 (arxiv 2605.28474). [link](cfh-smaller-counterexample/). exact check, not lean checked yet

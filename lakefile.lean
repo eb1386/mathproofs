@@ -69,3 +69,7 @@ lean_lib «ternary-skew-difference-sets» where
 @[default_target]
 lean_lib «difference-cube-reconstruction» where
   roots := #[`«difference-cube-reconstruction».Proof]
+
+@[default_target]
+lean_lib «dickson-order-155» where
+  roots := #[`«dickson-order-155».Proof]
