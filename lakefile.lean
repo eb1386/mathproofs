@@ -65,3 +65,7 @@ lean_lib «cfh-smaller-counterexample» where
 @[default_target]
 lean_lib «ternary-skew-difference-sets» where
   roots := #[`«ternary-skew-difference-sets».Proof]
+
+@[default_target]
+lean_lib «difference-cube-reconstruction» where
+  roots := #[`«difference-cube-reconstruction».Proof]
