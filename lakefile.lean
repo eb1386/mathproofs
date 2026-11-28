@@ -73,3 +73,7 @@ lean_lib «difference-cube-reconstruction» where
 @[default_target]
 lean_lib «dickson-order-155» where
   roots := #[`«dickson-order-155».Proof]
+
+@[default_target]
+lean_lib «non-group-cubes» where
+  roots := #[`«non-group-cubes».Proof]

@@ -1,3 +1,4 @@
+2026-11-28 added the 15-point and 31-point non-group cube witnesses for krčadinac’s questions 7 and 8.
 2026-11-28 added the order-155 dickson square image and its fully verified degree-five inequivalences.
 2026-11-28 corrected the display of two multiplier group formulas in the difference cube proof.
 2026-11-28 solved krčadinac’s questions 5 and 6 on equivalence of difference cubes.
