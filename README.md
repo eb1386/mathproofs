@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- disproved: nakamoto and ozeki’s small-color-class question for even triangulations (ajc 67, 2017, question 16). [link](nakamoto-ozeki-four-color-obstruction/). exact check, not lean checked yet
 - proved: nonexistence at the last period in niu, cao and feng’s table of four open binary-sequence cases (arxiv 1804.03808, §3, table 1). [link](perfect-binary-33895686/). lean checked
 - proved: nakamoto and ozeki’s projective-plane singleton coloring question (esperet and stehlík, arxiv 1509.07716, §5). [link](nakamoto-ozeki-projective-coloring/). exact check, not lean checked yet
 - proved: the eight-element antipodal bound for additive 2-matroids (evidence press, 2026, following xie and xu, arxiv 2408.09152). [link](xie-xu-eight-points/). exact check, not lean checked yet

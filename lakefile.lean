@@ -29,3 +29,7 @@ lean_lib «nakamoto-ozeki-projective-coloring» where
 @[default_target]
 lean_lib «perfect-binary-33895686» where
   roots := #[`«perfect-binary-33895686».Proof]
+
+@[default_target]
+lean_lib «nakamoto-ozeki-four-color-obstruction» where
+  roots := #[`«nakamoto-ozeki-four-color-obstruction».Proof]
