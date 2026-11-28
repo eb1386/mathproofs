@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: small color classes on nonorientable surfaces in nakamoto and ozeki’s questions 17 and 18 (ajc 67, 2017). [link](nakamoto-ozeki-nonorientable-coloring/). exact check, not lean checked yet
 - proved: nonexistence at period 9,423 in baumert and gordon’s cyclic hadamard difference-set table (arxiv math/0304502, table 5). [link](cyclic-hadamard-9423/). lean checked
 - proved: nonexistence at period 8,835 in baumert and gordon’s cyclic hadamard difference-set table (arxiv math/0304502, table 5). [link](cyclic-hadamard-8835/). lean checked
 - disproved: nakamoto and ozeki’s small-color-class question for even triangulations (ajc 67, 2017, question 16). [link](nakamoto-ozeki-four-color-obstruction/). exact check, not lean checked yet

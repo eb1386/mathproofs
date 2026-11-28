@@ -1,3 +1,4 @@
+2026-11-27 added the sharp width bound for singleton and small color classes on nonorientable surfaces.
 2026-11-27 added the cyclic hadamard difference-set obstruction at period 9,423 and its abelian extension.
 2026-11-27 added the cyclic hadamard difference-set obstruction at period 8,835.
 2026-11-27 added the counterexample to the even-triangulation part of nakamoto and ozeki’s question 16.
