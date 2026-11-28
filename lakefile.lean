@@ -37,3 +37,7 @@ lean_lib «nakamoto-ozeki-four-color-obstruction» where
 @[default_target]
 lean_lib «cyclic-hadamard-8835» where
   roots := #[`«cyclic-hadamard-8835».Proof]
+
+@[default_target]
+lean_lib «cyclic-hadamard-9423» where
+  roots := #[`«cyclic-hadamard-9423».Proof]

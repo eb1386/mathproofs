@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: nonexistence at period 9,423 in baumert and gordon’s cyclic hadamard difference-set table (arxiv math/0304502, table 5). [link](cyclic-hadamard-9423/). lean checked
 - proved: nonexistence at period 8,835 in baumert and gordon’s cyclic hadamard difference-set table (arxiv math/0304502, table 5). [link](cyclic-hadamard-8835/). lean checked
 - disproved: nakamoto and ozeki’s small-color-class question for even triangulations (ajc 67, 2017, question 16). [link](nakamoto-ozeki-four-color-obstruction/). exact check, not lean checked yet
 - proved: nonexistence at the last period in niu, cao and feng’s table of four open binary-sequence cases (arxiv 1804.03808, §3, table 1). [link](perfect-binary-33895686/). lean checked

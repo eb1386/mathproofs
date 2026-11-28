@@ -1,3 +1,4 @@
+2026-11-27 added the cyclic hadamard difference-set obstruction at period 9,423 and its abelian extension.
 2026-11-27 added the cyclic hadamard difference-set obstruction at period 8,835.
 2026-11-27 added the counterexample to the even-triangulation part of nakamoto and ozeki’s question 16.
 2026-11-27 added a convergence rate for the two nearest parking-function zeros.
