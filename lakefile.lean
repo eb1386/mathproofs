@@ -45,3 +45,7 @@ lean_lib «cyclic-hadamard-9423» where
 @[default_target]
 lean_lib «nakamoto-ozeki-nonorientable-coloring» where
   roots := #[`«nakamoto-ozeki-nonorientable-coloring».Proof]
+
+@[default_target]
+lean_lib «cyclic-hadamard-9215» where
+  roots := #[`«cyclic-hadamard-9215».Proof]
