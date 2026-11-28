@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: the five- and seven-family ternary skew hadamard difference-set conjectures (ding, wang and xiang, arxiv math/0609586, conjecture 4.3 and ding, pott and wang, arxiv 1305.1831, conjecture 1). [link](ternary-skew-difference-sets/). exact check, not lean checked yet
 - proved: a 22,721,911-element counterexample improving davis’s size bound for caiolo, ferroni and hoster’s conjecture 7.3 (arxiv 2605.28474). [link](cfh-smaller-counterexample/). exact check, not lean checked yet
 - proved: full automorphism and multiplier groups of the classical twin-prime-power designs, with the known order-16 exception (ó catháin–stafford, conjecture 1; ó catháin, problem 41). [link](twin-prime-power-automorphisms/). exact check, not lean checked yet
 - proved: nonexistence at period 4,355 in baumert and gordon’s cyclic hadamard difference-set table (arxiv math/0304502, table 5). [link](cyclic-hadamard-4355/). lean checked

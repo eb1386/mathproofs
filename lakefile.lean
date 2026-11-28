@@ -61,3 +61,7 @@ lean_lib «twin-prime-power-automorphisms» where
 @[default_target]
 lean_lib «cfh-smaller-counterexample» where
   roots := #[`«cfh-smaller-counterexample».Proof]
+
+@[default_target]
+lean_lib «ternary-skew-difference-sets» where
+  roots := #[`«ternary-skew-difference-sets».Proof]
