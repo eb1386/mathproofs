@@ -1,0 +1,6 @@
+.lake/
+.venv/
+__pycache__/
+*.py[cod]
+/search/output/
+/search/checkpoints/
