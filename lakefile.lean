@@ -77,3 +77,7 @@ lean_lib «dickson-order-155» where
 @[default_target]
 lean_lib «non-group-cubes» where
   roots := #[`«non-group-cubes».Proof]
+
+@[default_target]
+lean_lib «krlt-rank-seven-specializations» where
+  roots := #[`«krlt-rank-seven-specializations».Proof]
