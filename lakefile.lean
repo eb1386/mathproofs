@@ -81,3 +81,7 @@ lean_lib «non-group-cubes» where
 @[default_target]
 lean_lib «krlt-rank-seven-specializations» where
   roots := #[`«krlt-rank-seven-specializations».Proof]
+
+@[default_target]
+lean_lib «dickson-seven-even» where
+  roots := #[`«dickson-seven-even».Proof]

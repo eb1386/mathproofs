@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: every admissible even-degree square image of the seventh dickson polynomial is a paley-type partial difference set (ding, pott and wang, arxiv 1305.1831, conclusions item 3). [link](dickson-seven-even/). exact check, not lean checked yet
 - proved: all geometric monodromy groups in the characteristic-three rank-seven family, with a conceptual proof of its ree specialization (katz, rojas-león and tiep, remark 31.8). [link](krlt-rank-seven-specializations/). exact check, not lean checked yet
 - proved: non-group cubes at 15 and 31 points, below and above the authors' 16-point examples (krčadinac, dagstuhl questions 7 and 8). [link](non-group-cubes/). lean checked
 - proved: the order-155 dickson polynomial gives a 243-point example outside all seven patterns tested by ding, pott and wang (arxiv 1305.1831, concluding remark 1). [link](dickson-order-155/). lean checked

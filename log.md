@@ -1,3 +1,4 @@
+2026-12-01 proved the paley-type difference counts for the even-degree dickson square images asked about by ding, pott and wang.
 2026-11-30 corrected inline formula rendering in the rank-seven monodromy proof.
 2026-11-30 classified all coefficients in the characteristic-three rank-seven family and explained its seven ree specializations.
 2026-11-28 added the 15-point and 31-point non-group cube witnesses for krčadinac’s questions 7 and 8.
