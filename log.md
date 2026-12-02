@@ -1,3 +1,4 @@
+2026-12-02 added the full classification within the eleven order-356 sequence classes, giving 44 matrix classes and 15,664 tournaments.
 2026-12-02 added the comparison of eleven order-356 skew hadamard matrices and the 7,832 tournaments obtained from them.
 2026-12-02 proved in lean an exponent bound for arbitrary groups admitting skew hadamard difference sets, attaining equality at order 27.
 2026-12-02 proved garcia's conjecture 2.9 on the orders of groups admitting skew hadamard difference sets.

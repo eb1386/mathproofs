@@ -1,4 +1,4 @@
-"""Verify Russo's eleven order-356 matrices and their 22 four-row signatures.
+"""Classify the skew arrays from eleven order-356 sequence classes.
 
 Run python check.py. NumPy and Numba accelerate the exact CPU count when
 available. The standard-library fallback can also be selected with --python.
@@ -8,7 +8,7 @@ https://hadamards.com/matrices/skew-356.txt, retrieved 2026-12-02.
 import argparse
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256
-from itertools import combinations
+from itertools import combinations, permutations, product
 from math import comb
 import os
 
@@ -59,8 +59,11 @@ def text_rows(rows, width):
     return b"".join(bytes(45 if r>>j & 1 else 43 for j in range(width))+b"\n" for r in rows)
 
 
-def build(indices):
+def build(indices, reverse_b=False):
     blocks=[MASKS[idx] for idx in indices]
+    if reverse_b:
+        b = blocks[1]
+        blocks[1] = sum(((b >> (-j % M)) & 1) << j for j in range(M))
     labels=((1,2,3,4),(-2,1,-4,3),(-3,4,1,-2),(-4,-3,2,1))
     rows=[]
     for i in range(N):
@@ -107,7 +110,8 @@ def python_count(args):
     small=(width-threshold)//2
     large=width-small
     total=0
-    roots=[[0,0] for _ in rows]
+    at_four = 0
+    roots=[[0,0,0] for _ in rows]
     for i in range(n-3):
         for j in range(i+1,n-2):
             pair=rows[i]^rows[j]
@@ -117,13 +121,14 @@ def python_count(args):
                     minus=(triple^rows[l]).bit_count()
                     total+=(minus<=small or minus>=large)
                     score=abs(width-2*minus)
-                    if score==36 or score==60:
-                        slot=int(score==60)
+                    at_four += score == 4
+                    if score in (36,60,20):
+                        slot = (36,60,20).index(score)
                         roots[i][slot]+=1
                         roots[j][slot]+=1
                         roots[k][slot]+=1
                         roots[l][slot]+=1
-    return total,roots
+    return total,at_four,roots
 
 
 def compile_counter(np,nb):
@@ -143,9 +148,11 @@ def compile_counter(np,nb):
         # Interleave the first-row indices to balance long and short suffixes.
         pieces=nb.get_num_threads()*4
         counts=np.zeros(pieces,dtype=np.int64)
-        rooted=np.zeros((pieces,n,2),dtype=np.int32)
+        fours=np.zeros(pieces,dtype=np.int64)
+        rooted=np.zeros((pieces,n,3),dtype=np.int32)
         for part in nb.prange(pieces):
             hits=0
+            four=0
             for i in range(part,n-3,pieces):
                 for j in range(i+1,n-2):
                     a0=words[i,0]^words[j,0]
@@ -168,22 +175,64 @@ def compile_counter(np,nb):
                             if d<=small or d>=large:
                                 hits+=1
                             magnitude=abs(width-2*np.int64(d))
-                            if magnitude==36 or magnitude==60:
-                                slot=1 if magnitude==60 else 0
+                            four += magnitude == 4
+                            if magnitude==36 or magnitude==60 or magnitude==20:
+                                slot=0 if magnitude==36 else (1 if magnitude==60 else 2)
                                 rooted[part,i,slot]+=1
                                 rooted[part,j,slot]+=1
                                 rooted[part,k,slot]+=1
                                 rooted[part,l,slot]+=1
             counts[part]=hits
-        return np.sum(counts), rooted
+            fours[part]=four
+        return np.sum(counts), np.sum(fours), rooted
 
     def count(args):
         rows,width,threshold=args
         packed=b"".join(row.to_bytes(48,"little") for row in rows)
         words=np.frombuffer(packed,dtype="<u8").reshape((-1,6)).astype(np.uint64,copy=False)
-        total,roots=fast(words,width,threshold)
-        return int(total),np.sum(roots,axis=0,dtype=np.int64).tolist()
+        total,four,roots=fast(words,width,threshold)
+        return int(total),int(four),np.sum(roots,axis=0,dtype=np.int64).tolist()
     return count
+
+
+EDGES = tuple(combinations(range(4),2))
+# For oriented upper-triangle edges 01,02,03,12,13,23. Each entry
+# identifies the original sequence, its sign, and the sign of its argument.
+LABELS = (1,2,3,-3,2,-1)
+
+
+def template(order, signs, directions):
+    edges = []
+    for (i,j), label in zip(EDGES, LABELS):
+        k = abs(label)-1
+        edges.append((order[k], signs[k]*(1 if label>0 else -1),
+                      directions[k]*(-1 if i==0 else 1)))
+    return tuple(edges)
+
+
+def conjugate(edges, pi, signs):
+    transformed = []
+    for i,j in EDGES:
+        a,b = pi[i],pi[j]
+        row,sign,direction = edges[EDGES.index(tuple(sorted((a,b))))]
+        transformed.append((row,sign*signs[i]*signs[j]*(1 if a<b else -1),direction))
+    return tuple(transformed)
+
+
+def check_template_cover():
+    choices = tuple(product((1,-1), repeat=3))
+    target = {template(o,s,r) for o in permutations(range(3)) for s in choices for r in choices}
+    covered = set()
+    for reverse_b, transposed in product((False,True), repeat=2):
+        directions = [-1 if reverse_b else 1,1,1]
+        sign = -1 if transposed else 1
+        start = template(range(3), (sign,)*3, tuple(sign*v for v in directions))
+        # Simultaneously negating all four block signs has no effect.
+        orbit = {conjugate(start,pi,(1,*s)) for pi in permutations(range(4)) for s in choices}
+        forms = orbit & target
+        require(len(forms)==96 and not (covered & forms), "Overlapping or incomplete orbit")
+        covered.update(forms)
+    require(covered==target and len(target)==384, "Template cover failed")
 
 
 def main():
@@ -194,19 +243,28 @@ def main():
     board=b"".join(b" ".join(text_rows([MASKS[t]],M).rstrip(b"\n") for t in indices)+b"\n"
                    for indices in INDICES)
     require(sha256(board).hexdigest()==SDS_SHA,"Published sequence file digest differs")
+    check_template_cover()
     all_jobs=[]
     for idx,indices in enumerate(INDICES):
-        h=build(indices)
-        if idx==0:
-            require(sha256(text_rows(h,N)).hexdigest()==FIRST_SHA,"Published matrix digest differs")
-        ht=transpose(h)
-        for j,(r,c) in enumerate(zip(h,ht)):
-            require((r^c)==((1<<N)-1)^(1<<j) and not r>>j&1,"Skew identity failed")
-        require(all((r^s).bit_count()==N//2 for r,s in combinations(h,2)),
-                "Hadamard orthogonality failed")
-        tournament_control(h,idx)
-        tournament_control(ht,idx)
-        all_jobs.extend([(h,N,108),(ht,N,108)])
+        require([abs(M-2*MASKS[t].bit_count()) for t in indices].count(1)==1,
+                "Skew slot ambiguous")
+        a = MASKS[indices[0]]
+        centres = [t for t in range(M) if not (a>>t & 1)
+                   and all(((a>>((t+j)%M)) ^ (a>>((t-j)%M))) & 1
+                           for j in range(1,(M+1)//2))]
+        require(centres==[0] and M-2*a.bit_count()==1,"Skew centre differs")
+        for reverse_b in (False,True):
+            h=build(indices,reverse_b)
+            if idx==0 and not reverse_b:
+                require(sha256(text_rows(h,N)).hexdigest()==FIRST_SHA,"Published matrix digest differs")
+            ht=transpose(h)
+            for j,(r,c) in enumerate(zip(h,ht)):
+                require((r^c)==((1<<N)-1)^(1<<j) and not r>>j&1,"Skew identity failed")
+            require(all((r^s).bit_count()==N//2 for r,s in combinations(h,2)),
+                    "Hadamard orthogonality failed")
+            tournament_control(h,idx)
+            tournament_control(ht,idx)
+            all_jobs.extend([(h,N,108),(ht,N,108)])
     native=None
     if not args.python:
         try:
@@ -226,10 +284,11 @@ def main():
     else:
         with ProcessPoolExecutor(max_workers=min(8,os.cpu_count() or 1)) as pool:
             outcomes=list(pool.map(python_count,all_jobs))
-    counts=[v for v,_ in outcomes]
-    for _,roots in outcomes:
+    originals=[x for i,x in enumerate(outcomes) if i%4<2]
+    counts=[v for v,_,_ in originals]
+    for _,_,roots in outcomes:
         require(len({tuple(r) for r in roots})==N,"Rooted signature collision")
-    signature_bytes="".join(f"{a} {b}\n" for _,rows in outcomes for a,b in rows).encode("ascii")
+    signature_bytes="".join(f"{a} {b}\n" for _,_,rows in originals for a,b,c in rows).encode("ascii")
     require(sha256(signature_bytes).hexdigest()=="34b567d95b63af144398557cdc8f94253a84810e36286e95816a3c4270882841","Rooted reference mismatch")
     pairs=list(zip(counts[::2],counts[1::2]))
     require(tuple(pairs)==EXPECTED and len(set(counts))==22,"Signatures differ")
@@ -238,9 +297,19 @@ def main():
     for i,(r,c) in enumerate(pairs,1):
         print(f"matrix {i}: {r} row sets and {c} column sets reach 232 matching product signs")
     print("all 22 counts differ, including after transposition")
+    require(all(len({(a,b) for a,b,c in rows})==N for _,_,rows in originals),
+            "Original two-count signatures failed")
     print("each of the 22 orientations has 356 different rooted signature pairs at 36 and 60")
     require(len(counts)*N==7832,"Wrong orbit count")
     print("7832 tournaments on 355 players; each player beats 177 and every pair beats 88 common opponents")
+    fours=[n for _,n,_ in outcomes]
+    require(len(fours)==44 and len(set(fours))==44, "Four-row profile collision")
+    for i in range(11):
+        print(f"class {i+1} at magnitude 4:", *fours[4*i:4*i+4])
+    print("384 sequence templates split into 4 sets of 96 under signed block permutations")
+    print("11 sequence classes give exactly 44 different skew hadamard matrices up to equivalence")
+    require(len(outcomes)*N==15664,"Wrong number of tournaments")
+    print("15664 tournaments on 355 players; each player beats 177 and every pair beats 88 common opponents")
 
 
 if __name__=="__main__":

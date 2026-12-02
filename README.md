@@ -1,6 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
-- proved: the eleven hunting hadamards matrices of order 356 and their transposes give 7,832 pairwise nonisomorphic rigid tournaments on 355 vertices. [link](russo-356-equivalence/). exact check, not lean checked yet
+- proved: the eleven order-356 hunting hadamards sequence classes give exactly 44 skew hadamard matrix classes and 15,664 pairwise nonisomorphic rigid tournaments. [link](russo-356-equivalence/). exact check, not lean checked yet
 - proved: a group of order $`p^{2a+1}`$ admitting a skew hadamard difference set has exponent at most $`p^{a+1}`$, with equality at order 27 (garcia, arxiv 2606.13536, discussion after conjecture 2.9). [link](garcia-skew-exponent/). lean checked
 - proved: every finite group admitting a skew hadamard difference set is a p-group (garcia, arxiv 2606.13536, conjecture 2.9). [link](garcia-skew-p-groups/). lean checked
 - proved: every admissible even-degree square image of the seventh dickson polynomial is a paley-type partial difference set (ding, pott and wang, arxiv 1305.1831, conclusions item 3). [link](dickson-seven-even/). exact check, not lean checked yet
