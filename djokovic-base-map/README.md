@@ -14,7 +14,7 @@ Here is a short way to tell the inputs apart. In each, select the long row whose
 
 The same failure occurs at every even binary Golay length $`n\ge4`$, including every power of two from four onward. For any Golay pair $`P,Q`$ at that length, either $`Q`$ or its reversal gives two inequivalent base inputs whose output arrays differ by explicit signed row and column permutations. A Golay pair consists of two sign words whose aperiodic autocorrelations sum to zero at every positive shift. The two outputs have order $`4(2n+1)`$.
 
-At $`n=8`$, exactly 490 ordinary Hadamard classes occur in this construction. Four of them each have representatives from four different input classes. More generally, four input classes share a matrix at every base length equal to four times a binary Golay length greater than one. This includes all powers of two from eight onward and the base lengths 40 and 104. At twice any even binary Golay length of at least four, at least three source classes meet at one matrix.
+At $`n=8`$, exactly 490 ordinary Hadamard classes occur in this construction. Four of them each have representatives from four different input classes. More generally, four input classes share a matrix at every base length equal to four times a binary Golay length greater than one. At each seed length of at least four this holds for every ordered seed in its given orientation. At seed length two, four of the eight ordered seeds give four classes and the other four give exactly two. The resulting base lengths include every power of two from eight onward, as well as 40 and 104. At twice any even binary Golay length of at least four, at least three source classes meet at one matrix.
 
 ## Verifying the inputs
 
@@ -202,55 +202,68 @@ target  axis      blocks    slopes         offsets                  signs
 
 For completeness, the source coordinate in the $`(i,j)`$ block is $`y-x`$ when $`i=j`$, $`-1-x-y`$ when $`i\ne j`$ and $`0\in\{i,j\}`$, and $`1+x+y`$ otherwise. Its slot is the bitwise exclusive-or of the two block indices. The sign rows are $`++++`$, $`-+-+`$, $`-++-`$ and $`--++`$. Substitute the displayed row and column maps into these three coordinate rules. In each block the target slot, sign and coordinate agree with its source-slot formula. The exact verifier checks these 48 affine identities, coefficient by coefficient in $`x,y`$, in the dyadic rationals setting $`n=-1/2`$. This substitution maps to the true $`n`$ in every $`\mathbb Z/(2n+1)`$, since $`2n=-1`$ there. Each axis map is bijective since all listed slopes are units. The formal Goethals–Seidel Gram identity applied to any binary base input gives Hadamard orthogonality. At $`n=8`$ the literal Gram matrix was also computed in Lean. [Goethals–Seidel array as used by Đoković, §2](https://arxiv.org/pdf/1002.4008#page=3) · [Lean proof](Proof.lean)
 
-## Four distinct input classes from every binary Golay seed
+## Four classes for every ordered seed of length at least four
 
-At $`k\ge4`$, either the original seed $`(A,C)`$ or the seed $`(A,RC)`$ gives four inequivalent inputs in $`BS(4k+1,4k)`$ with one ordinary Hadamard output class of order $`32k+4`$. The first two and last two signs in each seed word determine which orientation to use. The proof works when these positions are adjacent or when the longer terminal blocks used in the calculation overlap.
+Let $`(A,C)`$ be a binary Golay pair of length $`k\ge4`$. At base index $`n=4k`$, the four inputs above are pairwise inequivalent under all five of Đoković’s moves. Their order-$`32k+4`$ matrices occupy a single ordinary Hadamard equivalence class. The construction uses the words in the order and orientation supplied. [Full Lean theorem](Proof.lean)
 
-For the two long rows $`U,V`$ of any constructed input, let $`D_j=N_U(n-j)-N_V(n-j)`$ and $`T_j=N_U(n-j)+N_V(n-j)`$, where $`N`$ is the aperiodic autocorrelation. The pair
+### Recover one word from each long pair
+
+Write $`R`$ for reversal. For a length-$`n`$ binary word $`L`$, the difference of the aperiodic correlations of $`(+L,+(-L))`$ at lag $`1\le t\le n`$ is $`2L_{t-1}`$. The within-word terms cancel, leaving just the product crossing the marker. The same identity holds for $`(+L,(RL)-)`$ after reversing its second word, since reversing a word preserves all its aperiodic correlations. Let $`I_4(X_0,X_1,X_2,X_3)`$ interleave four equal-length words in the displayed order, starting with coordinate zero of each.
+
+For the four constructed inputs the full long-correlation differences recover, after division by two, the respective words
+```math
+L_0=A\,A\,C\,(-C),\qquad L_2=(-A)\,A\,(-C)\,(-C),
+```
+```math
+L_1=I_4(-RA,RC,-C,-A),\qquad L_3=I_4(RA,-RC,-C,-A).
+```
+Here $`L_0=P`$ and $`L_2=RQ`$ in the original construction. In target 2 the long rows are $`Q+`$ and $`Q-`$, both of which can be reversed when calculating their correlations. Target 3 has long rows $`+L_3`$ and $`+(-L_3)`$. Target 1 has long rows $`+L_1`$ and $`(RL_1)-`$.
+
+To check these descriptions at every position, use the source slots $`W_0=(+P)Q`$, $`W_1=(+P)(-Q)`$, $`W_2=(+(-P))Q`$, $`W_3=(+(-P))(-Q)`$ and read in the cyclic group of order $`8k+1`$. The nonmarker position $`t=4j+h`$, $`0\le j<k`$, $`1\le h\le4`$, of the first long row of target 1 reads $`W_2(2kh-j)`$; target 3 reads $`W_0(2kh-j)`$. These addresses are respectively in blocks ending at $`2k,4k,6k,8k`$, viewed from the right. The four lanes are exactly those of $`L_1,L_3`$ above. The second long row of target 3 reads $`W_3`$ at the same addresses, so it changes every nonmarker sign. The second row of target 1 at $`t=4j+h`$, $`0\le h\le3`$, $`0\le j<k`$, reads $`-W_0((2h+1)k-j)`$; its last coordinate reads the negated marker. The lanes are $`-RA,-RC,C,-A`$, which form $`RL_1`$. The residue identities here use $`8k=-1`$ and $`2k(4k)=-k`$. Target 2 uses $`W_2(t-4k),-W_1(t-4k)`$, giving the two asserted rows directly.
+
+A source equivalence would therefore give $`L_i(r)=e d^r L_j(r)`$ for all $`0\le r<4k`$ and fixed $`e,d\in\{\pm1\}`$, absorbing the lag-index offset into $`e`$. The underlying covariance comes from all five source moves. The ratios $`L_2/L_0`$ on their four consecutive blocks are $`-,+,-,+`$. The ratios $`L_3/L_1`$ on their four interleaving lanes are $`-,-,+,+`$. In both cases there are equal consecutive ratios and also unequal consecutive ratios. This rules out equivalence within each of these two pairs. [Full input covariance](Proof.lean)
+
+### Reflection rules out all cross comparisons
+
+Define $`\rho_W(i)=W_iW_{4k-1-i}`$. Multiplication by $`e d^i`$ changes $`\rho`$ by a single global sign. Reversal pairs lanes 0 with 3 and 1 with 2 and reverses the order within each lane. Consequently $`\rho_{L_1}(i)=\epsilon_i`$ and $`\rho_{L_3}(i)=-\epsilon_i`$, with $`\epsilon=(+,-,-,+)`$ repeated with period four.
+
+For $`L_0`$ or $`L_2`$ and $`0\le i<k`$, the reflection product is a fixed sign times $`A_i C_{k-1-i}`$. At $`i+k`$ it is its negative. Thus a cross comparison requires $`\epsilon_{i+k}=-\epsilon_i`$ for every $`i`$ in the first block. As $`k\ge4`$, this tests an entire period. Only $`k\equiv2\bmod4`$ works. For this residue class it also requires $`RC=\pm\epsilon A`$ pointwise. Since reversing a component and negating it both preserve Golay complementarity, $`(A,\epsilon A)`$ would have to be a Golay pair.
+
+### Removing zeros would give an odd Golay length
+
+Write $`k=4s+2`$ and $`A(z)=A_0(v)+zA_1(v)+z^2A_2(v)+z^3A_3(v)`$ with $`v=z^4`$; the four polynomials take the respective residue classes. $`A_0,A_1`$ have $`s+1`$ entries, and $`A_2,A_3`$ have $`s`$. Put $`f^*(z)=f(z^{-1})`$. The half-sum and half-difference of $`A,\epsilon A`$ are
+```math
+U(z)=A_0(v)+z^3 A_3(v),\qquad V(z)=zA_1(v)+z^2 A_2(v).
+```
+Complementarity gives $`UU^*+VV^*=k`$. Equating terms at exponents divisible by four yields $`\sum_{i=0}^3 A_iA_i^*=k`$. Equating terms at exponents congruent to one modulo four yields $`v^{-1}A_0 A_3^*+A_2 A_1^*=0`$.
+
+Now delete the zeros in each of $`U,V`$, preserving the order of the remaining signs. In a new variable $`w`$ the two resulting words are
+```math
+U'(w)=A_0(w^2)+w A_3(w^2),\qquad
+V'(w)=A_1(w^2)+w A_2(w^2).
+```
+They are binary words of common length $`2s+1`$. Their total norm has the constant diagonal part $`k`$. The off-diagonal terms are $`w^{-1}A_0A_3^*+w A_2A_1^*`$ and its involution, both zero by the residue-one identity evaluated at $`v=w^2`$. Thus the two words would be a binary Golay pair of odd length $`2s+1>1`$. Golay’s parity theorem excludes this. Borwein and Ferguson use zero deletion in their treatment of H-regular pairs; here the agreement mask has one-letter end blocks, and the residue calculation justifies the deletion for this particular offset. [Golay parity, Lemma 6](https://www.ii.uib.no/~matthew/GolayBarker.pdf#page=5) · [Borwein and Ferguson, Section 5](https://www.norbertwiener.umd.edu/crowds/documents/borwein_ferguson.pdf#page=14) · [Formal parity proof](Proof.lean)
+
+### Exactly which length-two seeds give four classes
+
+At $`k=2`$, the only positive-lag equation is $`A_0A_1=-C_0C_1`$. Thus one word is constant and the other alternates. There are eight ordered binary seeds. The four with $`A_1\ne C_0`$ give four inequivalent inputs. In the other four, the equivalence classes of inputs are precisely $`\{0,1\}`$ and $`\{2,3\}`$.
+
+To check the separation, compute the four displayed words $`L_i`$ at length eight and identify two such words if they differ by a global sign and optional alternation. For each of the eight seeds, the different word classes distinguish exactly the input classes just listed. For each required identification, the following paths carry the first input to the second. Read each path from left to right. Here $`R_X`$ reverses word $`X`$, $`N_X`$ negates it, $`S`$ swaps the long words, and $`T`$ is the original short-pair quad switch.
 
 ```math
-(X,Y)=(D_0D_1T_1,\;T_2)
+\begin{array}{c|cc}
+ & 0\to1 & 2\to3 \\
+A_0=A_1 & R_A N_A N_C R_D S & R_A R_B N_B N_C S T \\
+A_0\ne A_1 & R_B N_B R_D N_D & R_A R_B N_B N_D T
+\end{array}
 ```
 
-is invariant under Đoković’s five moves. Swapping the long rows changes the signs of both differences. Alternation changes the signs of both factors at lag $`n-1`$ and preserves lag $`n-2`$. Individual signs and reversal preserve a row’s autocorrelations, and the special quad switch acts only on the short rows. [Original equivalence moves, §3](https://arxiv.org/pdf/1002.1414)
-
-Write the end letters of $`A`$ as $`a,b,\ldots,u,v`$ and those of $`C`$ as $`c,d,\ldots,r,s`$, each in forward order. Substitution of the terminal signs of the four inputs gives the following invariant pairs in construction order.
-
-```math
-(x,y),\quad (z,0),\quad (-x,-y),\quad (-z,0),
-\qquad
-x=-8ar,\quad y=-2(ar+bs),\quad z=8vs.
-```
-
-For example the first input has terminal correlations $`D_0=-2s`$, $`D_1=-2r`$, $`T_1=-2as`$ and $`T_2=-2(ar+bs)`$. The four pairs are distinct whenever $`ar+bs\ne0`$, since $`z=\pm8`$. The other three substitutions use the same terminal autocorrelations. The eight terminal tuples are derived below. [Lean identities](Proof.lean)
-
-The Golay equation at lag $`k-1`$ gives $`av=-cs`$. The equation at lag $`k-2`$ then factors:
-
-```math
-0=au+bv+cr+ds=av(ab+uv-rs-cd).
-```
-
-Consequently the two pairs of signs $`(ab,uv)`$ and $`(rs,cd)`$ have the same sum. They contain the same number of plus signs, so $`ab`$ equals $`rs`$ or $`cd`$. If $`ab=rs`$, then $`ar=bs`$ and the original orientation separates all four inputs. Otherwise $`ab=cd`$, and reversing $`C`$ puts $`d,c`$ at its end in place of $`r,s`$. The same test gives separation for $`(A,RC)`$.
-
-At $`k=2`$, the unique positive-lag Golay equation says that one word is constant and the other alternates. A swap and independent sign changes therefore yield $`(--,+-)`$. Its four outputs come from the four order-68 input representatives listed above. At $`k=3`$, the lag-two equation makes the endpoint signs equal in exactly one of the two words. At lag one that word contributes $`\pm2`$ and the other contributes zero, so no binary Golay pair exists. These arguments cover every seed length greater than one. Applying the doubling recursion gives the infinite sequence of matrix orders $`68,132,260,516,\ldots`$. [Full four-input theorem](Proof.lean)
-
-### Terminal letters used in the calculation
-
-Use zero-based subscripts, with negative subscripts counted from the end. Write $`x=A_0`$, $`y=A_1`$, $`z=A_2`$, $`u=A_{-1}`$, $`b=C_0`$ and $`(p,q,r,s)=(C_{-4},C_{-3},C_{-2},C_{-1})`$. For $`k\ge4`$ the two long-row data in order are as follows, each displayed tuple containing its first four signs followed by its last four signs.
-
-- Source: $`(1,x,y,z,-p,-q,-r,-s)`$ and $`(1,-x,-y,-z,p,q,r,s)`$.
-- Target 1: $`(1,-u,s,-b,-x,b,-s,-u)`$ and $`(-u,-s,b,-x,-b,s,-u,-1)`$.
-- Target 2: $`(-s,-r,-q,-p,-z,-y,-x,1)`$ and $`(-s,-r,-q,-p,-z,-y,-x,-1)`$.
-- Target 3: $`(1,u,-s,-b,x,-b,-s,-u)`$ and $`(1,-u,s,b,-x,b,s,u)`$.
-
-These identities can be checked directly as follows. The source has four slots with marker at position zero, a signed copy of $`P=A A C(-C)`$ on positions $`1,\ldots,4k`$, and a signed copy of $`Q=(-RC)(-RC)(RA)(-RA)`$ on the remaining positions, where $`R`$ denotes reversal. For a source-slot rule $`W_i(t)=eY_j(vt+h)`$ and target position $`l`$, set $`b'=l-h`$. For $`v=1`$ take the least nonnegative residue of $`b'`$ modulo $`8k+1`$. For $`v=\pm4`$, put $`y'=\mathrm{sgn}(v)b'`$ and let $`d\in\{0,1,2,3\}`$ be the residue of $`-y'`$ modulo four. Then take the least nonnegative residue of $`(y'+d(8k+1))/4`$ modulo $`8k+1`$. This is an integer because $`8k+1\equiv1\bmod4`$. Read its source letter and multiply by $`e`$. Using $`l=0,1,2,3,4k-3,4k-2,4k-1,4k`$ for each of slots $`j=0,2`$ gives the tuples above.
-
-For example, the first long row of target 1 reads source slot 2 at $`2kl`$ modulo $`8k+1`$. Its first four addresses are $`0,2k,4k,6k`$. Its last four addresses are $`k+1,3k+1,5k+1,7k+1`$, since $`2k(4k)\equiv-k\bmod(8k+1)`$. Slot 2 has prefix $`+(-P)`$ and suffix $`Q`$, giving exactly the first target-1 tuple. The other seven tuples follow by the same substitution. The checker derives all 64 signed letters from these source addresses. [Exact verifier](check.py)
+The verifier checks the sign criterion and each path on the actual long and short words. Lean proves the biconditional for every pair of targets. Together with the impossibility of a binary Golay seed of length three, this covers every length greater than one. [Length-two classification](Proof.lean) · [Exact verifier](check.py)
 
 ## Verification
 
-Run `python check.py` in this folder and `lake build` at the repository root. The standard-library verifier checks the order-36 example and all smaller positive indices, the signed block maps, the terminal signs for the four-input construction, and all 490 output classes at order 68. As an independent control, it enumerates the 1,408 choices of first and last four signs in the two seed words that satisfy the four terminal correlation equations. For all 1,750 identifications in the order-68 census it checks every matrix entry against the two signed permutations. [Exact verifier](check.py)
+Run `python check.py` in this folder and `lake build` at the repository root. The standard-library verifier checks the order-36 example and all smaller positive indices, the signed block maps, the terminal signs for the four-input construction, and all 490 output classes at order 68. As an independent control, it enumerates the 1,408 choices of first and last four signs in the two seed words that satisfy the four terminal correlation equations. It also checks the signed-letter formulas through seed length 64 and every ordered Golay seed of lengths 2, 4, 8 and 10. For all 1,750 identifications in the order-68 census it checks every matrix entry against the two signed permutations. [Exact verifier](check.py)
 
-**Lean checked.** The theorem `DjokovicFourfold.every_golay_seed` proves that every binary Golay seed of length greater than one yields four inequivalent base inputs with the same Hadamard output class. It includes all positive-lag base equations, the actual signed equivalences to the common matrix, and the sign and Gram identities for each output. `fourfold_or_reverse` gives the two orientations at length at least four, and `infinitely_many_fourfold_orders` proves that the set of matrix orders is infinite. Lean also verifies the original two-input theorem at every even binary Golay length of at least four, the literal order-36 and order-68 examples, and the general Gram identity for (3.2). [Lean proof](Proof.lean)
+**Lean checked.** `DjokovicLiteralFamily.every_literal_seed` proves the fixed-orientation four-input theorem at every binary Golay length of at least four. `DjokovicLiteralTwo.exact_partition` and `fourfold_iff` classify every pair of targets at length two. The proofs include the original equivalence moves, the positive-lag base equations, the signed matrix equivalences, and the sign and Gram identities for every output. Lean also proves the order-36 and order-68 examples, the original two-input theorem and infinitely many fourfold orders. [Lean proof](Proof.lean)
 
 The exhaustive distribution over the 490 matrix classes and the separate three-input theorem at twice every even binary Golay length of at least four have written proofs and exact checks. These two statements are **not lean checked yet**. Minimality of the order-36 example follows from the published classification and the independent enumeration in the verifier. The length-ten and length-26 controls use Golay and Jauregui seed pairs in the form published by Jedwab and Parker. [Đoković’s Table 1](https://arxiv.org/pdf/1002.1414#page=3) · [Jedwab and Parker, equations (9)–(11)](https://doi.org/10.1002/jcd.20222)

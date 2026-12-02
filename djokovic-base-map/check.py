@@ -1169,10 +1169,127 @@ def classify_order68():
     print("490 order-68 matrix classes: 462 from one source class, 12 from two, 12 from three, 4 from four")
 
 
+def interleave(*words):
+    return tuple(a for column in zip(*words) for a in column)
+
+
+def recover(a, c):
+    p = a + a + c + neg(c)
+    q = neg(c[::-1]) * 2 + a[::-1] + neg(a[::-1])
+    return (
+        p,
+        interleave(neg(a[::-1]), c[::-1], neg(c), neg(a)),
+        q[::-1],
+        interleave(a[::-1], neg(c[::-1]), neg(c), neg(a)),
+    )
+
+
+def packed_long_rows(a, c, marker):
+    n = 4 * len(a)
+    m = 2 * n + 1
+    p = a + a + c + neg(c)
+    q = neg(c[::-1]) * 2 + a[::-1] + neg(a[::-1])
+    raw = [marker + x + y for x in (p, neg(p)) for y in (q, neg(q))]
+    result = []
+    for plan in slots(n):
+        long = {}
+        for i, (j, sign, slope, offset) in enumerate(plan):
+            if j not in (0, 2):
+                continue
+            inverse = pow(slope, -1, m)
+            long[j] = tuple(sign * raw[i][inverse*(t-offset) % m] for t in range(n+1))
+        result.append((long[0], long[2]))
+    return result
+
+
+def check_letters(a, c, marker):
+    p, u, rq, v = recover(a, c)
+    q = rq[::-1]
+    expected = [(marker+p, marker+neg(p)), (marker+u, u[::-1]+neg(marker)),
+                (q+marker, q+neg(marker)), (marker+v, marker+neg(v))]
+    actual = packed_long_rows(a, c, marker)
+    if actual != expected:
+        raise ArithmeticError("a signed-letter identity failed")
+    return actual
+
+
+def canonical(word):
+    return min(tuple(e * d**i * x for i,x in enumerate(word))
+               for e in (1, -1) for d in (1, -1))
+
+
+def all_golay(k):
+    inverse = defaultdict(list)
+    for mask in range(1 << k):
+        word = tuple(1-2*((mask >> i) & 1) for i in range(k))
+        values = tuple(corr(word, t) for t in range(1, k))
+        inverse[values].append(word)
+    for values, words in inverse.items():
+        for a in words:
+            for c in inverse.get(neg(values), ()):
+                yield a,c
+
+
+def small_path(w, path):
+    """Apply the supplied short path of original input moves to a length-two seed's output."""
+    for op in path:
+        a,b,c,d = w
+        if op == "ab":
+            w = b,a,c,d
+        elif op == "quad":
+            where = tuple(i for i in range(8) if c[i]!=c[7-i] and c[i]!=d[i] and c[7-i]!=d[7-i])
+            flip = lambda x: tuple(-v if i in where else v for i,v in enumerate(x))
+            w = a,b,flip(c),flip(d)
+        else:
+            j = int(op[1])
+            changed = w[j][::-1] if op[0] == "r" else neg(w[j])
+            w = w[:j] + (changed,) + w[j+1:]
+    return w
+
+
+def check_ordered_seeds():
+    for k in range(2, 65):
+        a = tuple(range(1, k+1))
+        c = tuple(range(k+1, 2*k+1))
+        check_letters(a, c, (2*k+1,))
+    print("every signed source letter matches the four formulas through seed length 64")
+    for k, count in ((2, 8), (4, 32), (8, 192), (10, 128)):
+        hist = defaultdict(int)
+        for a,c in all_golay(k):
+            words = recover(a, c)
+            actual = check_letters(a, c, (1,))
+            for w, (x, y) in zip(words, actual):
+                if tuple(corr(x, t)-corr(y, t) for t in range(1, 4*k+1)) != tuple(2*h for h in w):
+                    raise ArithmeticError("a full autocorrelation difference failed")
+            hits = len(set(map(canonical, words)))
+            if k == 2:
+                classes = [canonical(w) for w in words]
+                for s, t in combinations(range(4), 2):
+                    same = a[1] == c[0] and s // 2 == t // 2
+                    require((classes[s] == classes[t]) == same, "length-two sign criterion")
+            if k==2 and hits==2:
+                base = construct(a,c,False)
+                if a[0]==a[1]:
+                    p01 = ("r0","n0","n2","r3","ab")
+                    p23 = ("r0","r1","n1","n2","ab","quad")
+                else:
+                    p01 = ("r1","n1","r3","n3")
+                    p23 = ("r0","r1","n1","n3","quad")
+                if small_path(base[0],p01)!=base[1] or small_path(base[2],p23)!=base[3]:
+                    raise ArithmeticError("a length-two exception path failed")
+            hist[hits] += 1
+        if hist != ({2:4, 4:4} if k==2 else {4:count}):
+            raise ArithmeticError((k,hist))
+        print(f"k={k}: {count} ordered Golay seeds; {hist[4]} separate in the given orientation")
+        if k == 2:
+            print("four length-two seeds give four input classes; the other four give exactly two")
+
+
 if __name__ == "__main__":
     check_smallest_counterexample()
     multiplicity_triple_examples()
     order68_example()
     fourfold_powers_of_two()
     fourfold_boundary_certificate()
+    check_ordered_seeds()
     classify_order68()

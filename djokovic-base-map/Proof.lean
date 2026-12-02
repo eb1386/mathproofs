@@ -2706,3 +2706,854 @@ theorem infinitely_many_fourfold_orders :
 #print axioms infinitely_many_fourfold_orders
 
 end DjokovicFourfold
+
+namespace DjokovicExceptionalCount
+open DjokovicGolay
+
+abbrev BWord (n : ℕ) := Fin n → Bool
+
+def sg (b : Bool) : ℤ := if b then -1 else 1
+
+def word {n : ℕ} (w : BWord n) : Seq := fun i => if h : i<n then sg (w ⟨i,h⟩) else 0
+
+def Ordered (n : ℕ) := {r : BWord n × BWord n // Golay n (word r.1) (word r.2)}
+
+end DjokovicExceptionalCount
+
+namespace DjokovicOddLength
+
+open Finset DjokovicGolay DjokovicGeneralInput DjokovicExceptionalCount
+
+abbrev R := ZMod 4
+
+private theorem signs {n : ℕ} (w : BWord n) (i : ℕ) (hi : i<n) : Sign (word w i) := by
+  simp only [word,dite_eq_left hi,sg,Sign]; split <;> simp
+
+private theorem product_mod_four {x y : ℤ} (hx : Sign x) (hy : Sign y) :
+    (x : R)*(y : R) = (x:R)+y-1 := by
+  rcases hx with rfl|rfl <;> rcases hy with rfl|rfl <;> decide
+
+private def level {n : ℕ} (p q : BWord n) (i : ℕ) : R := (word p i : R) + (word q i : R)
+
+private theorem prefix_sum {n : ℕ} (p q : BWord n) (g : Golay n (word p) (word q))
+    (r : ℕ) (hr : r<n) :
+    (∑ i ∈ range r, (level p q i + level p q (n-1-i))) = 2*(r:R) := by
+  let t := n-r
+  have count : n-t=r := by dsimp [t]; omega
+  have casted := congrArg (fun z : ℤ => (z:R)) (g t (by dsimp [t]; omega))
+  simp only [corr,count,Int.cast_add,Int.cast_sum,Int.cast_mul,Int.cast_zero,← sum_add_distrib] at casted
+  have term (i : ℕ) (hi : i∈range r) :
+      (word p i:R)*(word p (i+t):R) + (word q i:R)*(word q (i+t):R) =
+      level p q i+level p q (i+t)-2 := by
+    have bound := mem_range.mp hi
+    have a : i<n := by omega
+    have b : i+t<n := by dsimp [t]; omega
+    rw [product_mod_four (signs p i a) (signs p (i+t) b),product_mod_four (signs q i a) (signs q (i+t) b)]
+    unfold level; ring
+  rw [sum_congr rfl term,sum_sub_distrib,sum_add_distrib,sum_const,card_range,nsmul_eq_mul] at casted
+  have rev : (∑ i ∈ range r, level p q (n-1-i)) = ∑ i ∈ range r, level p q (i+t) := by
+    rw [← sum_range_reflect (fun i => level p q (i+t)) r]
+    apply sum_congr rfl
+    intro i hi
+    have bound := mem_range.mp hi
+    congr 1; dsimp [t]; omega
+  rw [sum_add_distrib,rev,mul_comm]
+  exact sub_eq_zero.mp casted
+
+/-- Delete consecutive prefix sums from the correlation equations to isolate
+the entries of the two words at mirror positions. -/
+theorem mirror_sum {n : ℕ} (p q : BWord n) (g : Golay n (word p) (word q))
+    (i : ℕ) (hi : i+1<n) : (word p i:R)+(word q i:R)+((word p (n-1-i):R)+(word q (n-1-i):R))=2 := by
+  have next := prefix_sum p q g (i+1) hi
+  rw [sum_range_succ,prefix_sum p q g i (by omega),Nat.cast_succ,mul_add,mul_one] at next
+  exact add_left_cancel next
+
+theorem no_odd_golay {n : ℕ} (odd : Odd n) (len : 1<n) : IsEmpty (Ordered n) := by
+  refine ⟨?_⟩
+  rintro ⟨⟨p,q⟩,g⟩
+  obtain ⟨j,hj⟩ := odd
+  have h := mirror_sum p q g j (by omega)
+  rw [show n-1-j=j by omega] at h
+  rcases signs p j (by omega) with a|a <;> rcases signs q j (by omega) with b|b <;>
+    rw [a,b] at h <;> exact (by decide : ¬((1:R)+(1:R)+(1+1)=2)) (by convert h using 1; decide)
+
+#print axioms no_odd_golay
+end DjokovicOddLength
+
+namespace DjokovicLiteralWords
+
+open DjokovicGolay DjokovicFourfold
+
+def inter4 (x0 x1 x2 x3 : Seq) : Seq := fun i =>
+  (![x0,x1,x2,x3] : Fin 4 → Seq) ⟨i%4,Nat.mod_lt _ (by decide)⟩ (i/4)
+
+def recovered (k : ℕ) (a c : Seq) (s : Fin 4) : Seq := match s.val with
+  | 0 => pword k a c
+  | 1 => inter4 (-reverse k a) (reverse k c) (-c) (-a)
+  | 2 => cat k (-a) (cat k a (cat k (-c) (-c)))
+  | _ => inter4 (reverse k a) (-reverse k c) (-c) (-a)
+
+theorem inter4_at (x0 x1 x2 x3 : Seq) (j : ℕ) (h : Fin 4) :
+    inter4 x0 x1 x2 x3 (4*j+h.val) = (![x0,x1,x2,x3] : Fin 4 → Seq) h j := by
+  unfold inter4
+  have bound := h.isLt
+  have div : (4*j+h.val)/4=j := by omega
+  have idx : (⟨(4*j+h.val)%4,Nat.mod_lt _ (by decide)⟩ : Fin 4)=h := by
+    apply Fin.ext
+    change (4*j+h.val)%4=h.val
+    omega
+  rw [idx,div]
+
+end DjokovicLiteralWords
+
+namespace DjokovicLiteralReads
+
+open DjokovicFourfold DjokovicGolay DjokovicFamily DjokovicGeneralInput DjokovicLiteralWords
+
+private theorem modulus_zero (k : ℕ) : 8*(k : G k)+1=0 := by
+  have h := ZMod.natCast_self (2*(4*k)+1)
+  push_cast at h
+  convert h using 1
+  ring
+
+private theorem value {k r : ℕ} (z : G k) (bound : r<2*(4*k)+1)
+    (eq : z=(r : G k)) : z.val=r := by
+  rw [eq,ZMod.val_natCast_of_lt bound]
+
+macro "read_at" k:ident "," z:term "," r:term "," factor:term : tactic =>
+  `(tactic|
+   (have hz := value ($z) (r := $r) (by omega) (by
+      try simp (disch := omega) only [Nat.cast_sub,Nat.cast_mul,Nat.cast_add,Nat.cast_ofNat,Nat.cast_one,Nat.cast_zero]
+      all_goals linear_combination ($factor) * modulus_zero $k)
+    unfold outputWords
+    rw [hz]
+    simp (disch := omega) [source,pword,qword,cat,reverse]
+    all_goals (try split_ifs) <;> (try simp only [neg_neg,neg_inj]) <;>
+      first | omega | (apply congrArg _; omega)))
+
+private theorem lane1a {k j : ℕ} (hj : j<k) (a c : Seq) (h : Fin 4) :
+    (targetInput k a c 1).a (4*j+h.val+1) =
+      (![-reverse k a j,reverse k c j,-c j,-a j] : Fin 4 → ℤ) h := by
+  fin_cases h
+  · change (outputWords (4*k) (source k a c) 2 ((2*(k:G k))*((4*j+0+1 : ℕ):G k))) = -reverse k a j
+    read_at k, ((2*(k:G k))*((4*j+0+1 : ℕ):G k)), (2*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 2 ((2*(k:G k))*((4*j+1+1 : ℕ):G k))) = reverse k c j
+    read_at k, ((2*(k:G k))*((4*j+1+1 : ℕ):G k)), (4*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 2 ((2*(k:G k))*((4*j+2+1 : ℕ):G k))) = -c j
+    read_at k, ((2*(k:G k))*((4*j+2+1 : ℕ):G k)), (6*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 2 ((2*(k:G k))*((4*j+3+1 : ℕ):G k))) = -a j
+    read_at k, ((2*(k:G k))*((4*j+3+1 : ℕ):G k)), (8*k-j), (j:G k)
+
+private theorem lane3a {k j : ℕ} (hj : j<k) (a c : Seq) (h : Fin 4) :
+    (targetInput k a c 3).a (4*j+h.val+1) =
+      (![reverse k a j,-reverse k c j,-c j,-a j] : Fin 4 → ℤ) h := by
+  fin_cases h
+  · change (outputWords (4*k) (source k a c) 0 ((2*(k:G k))*((4*j+0+1 : ℕ):G k))) = reverse k a j
+    read_at k, ((2*(k:G k))*((4*j+0+1 : ℕ):G k)), (2*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 0 ((2*(k:G k))*((4*j+1+1 : ℕ):G k))) = -reverse k c j
+    read_at k, ((2*(k:G k))*((4*j+1+1 : ℕ):G k)), (4*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 0 ((2*(k:G k))*((4*j+2+1 : ℕ):G k))) = -c j
+    read_at k, ((2*(k:G k))*((4*j+2+1 : ℕ):G k)), (6*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 0 ((2*(k:G k))*((4*j+3+1 : ℕ):G k))) = -a j
+    read_at k, ((2*(k:G k))*((4*j+3+1 : ℕ):G k)), (8*k-j), (j:G k)
+
+private theorem lane3b {k j : ℕ} (hj : j<k) (a c : Seq) (h : Fin 4) :
+    (targetInput k a c 3).b (4*j+h.val+1) =
+      (![-reverse k a j,reverse k c j,c j,a j] : Fin 4 → ℤ) h := by
+  fin_cases h
+  · change (outputWords (4*k) (source k a c) 3 ((2*(k:G k))*((4*j+0+1 : ℕ):G k))) = -reverse k a j
+    read_at k, ((2*(k:G k))*((4*j+0+1 : ℕ):G k)), (2*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 3 ((2*(k:G k))*((4*j+1+1 : ℕ):G k))) = reverse k c j
+    read_at k, ((2*(k:G k))*((4*j+1+1 : ℕ):G k)), (4*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 3 ((2*(k:G k))*((4*j+2+1 : ℕ):G k))) = c j
+    read_at k, ((2*(k:G k))*((4*j+2+1 : ℕ):G k)), (6*k-j), (j:G k)
+  · change (outputWords (4*k) (source k a c) 3 ((2*(k:G k))*((4*j+3+1 : ℕ):G k))) = a j
+    read_at k, ((2*(k:G k))*((4*j+3+1 : ℕ):G k)), (8*k-j), (j:G k)
+
+private theorem lane1b {k j : ℕ} (hj : j<k) (a c : Seq) (h : Fin 4) :
+    (targetInput k a c 1).b (4*j+h.val) =
+      (![-reverse k a j,-reverse k c j,c j,-a j] : Fin 4 → ℤ) h := by
+  fin_cases h
+  · change -(outputWords (4*k) (source k a c) 0 ((2*(k:G k))*(((4*j+0 : ℕ):G k)-4*(k:G k)))) = -reverse k a j
+    read_at k, ((2*(k:G k))*(((4*j+0 : ℕ):G k)-4*(k:G k))), (1*k-j), ((j:G k)-(k:G k))
+  · change -(outputWords (4*k) (source k a c) 0 ((2*(k:G k))*(((4*j+1 : ℕ):G k)-4*(k:G k)))) = -reverse k c j
+    read_at k, ((2*(k:G k))*(((4*j+1 : ℕ):G k)-4*(k:G k))), (3*k-j), ((j:G k)-(k:G k))
+  · change -(outputWords (4*k) (source k a c) 0 ((2*(k:G k))*(((4*j+2 : ℕ):G k)-4*(k:G k)))) = c j
+    read_at k, ((2*(k:G k))*(((4*j+2 : ℕ):G k)-4*(k:G k))), (5*k-j), ((j:G k)-(k:G k))
+  · change -(outputWords (4*k) (source k a c) 0 ((2*(k:G k))*(((4*j+3 : ℕ):G k)-4*(k:G k)))) = -a j
+    read_at k, ((2*(k:G k))*(((4*j+3 : ℕ):G k)-4*(k:G k))), (7*k-j), ((j:G k)-(k:G k))
+
+
+private theorem gather_succ {k : ℕ} (w x0 x1 x2 x3 : Seq)
+    (lanes : ∀ j<k, ∀ h : Fin 4, w (4*j+h.val+1) = (![x0 j,x1 j,x2 j,x3 j] : Fin 4 → ℤ) h)
+    (i : ℕ) (hi : i<4*k) : w (i+1) = inter4 x0 x1 x2 x3 i := by
+  let h : Fin 4 := ⟨i%4,Nat.mod_lt _ (by decide)⟩
+  have eq : 4*(i/4)+h.val=i := by change 4*(i/4)+i%4=i; omega
+  rw [← eq,inter4_at]
+  rw [lanes _ (by omega)]
+  clear eq
+  clear_value h
+  fin_cases h <;> rfl
+
+private theorem gather {k : ℕ} (w x0 x1 x2 x3 : Seq)
+    (lanes : ∀ j<k, ∀ h : Fin 4, w (4*j+h.val) = (![x0 j,x1 j,x2 j,x3 j] : Fin 4 → ℤ) h)
+    (i : ℕ) (hi : i<4*k) : w i = inter4 x0 x1 x2 x3 i := by
+  let h : Fin 4 := ⟨i%4,Nat.mod_lt _ (by decide)⟩
+  have eq : 4*(i/4)+h.val=i := by change 4*(i/4)+i%4=i; omega
+  rw [← eq,inter4_at]
+  rw [lanes _ (by omega)]
+  clear eq
+  clear_value h
+  fin_cases h <;> rfl
+
+private theorem inter_neg (a b c d : Seq) (i : ℕ) :
+    inter4 (-a) (-b) (-c) (-d) i = -inter4 a b c d i := by
+  unfold inter4
+  generalize (⟨i%4,Nat.mod_lt _ (by decide)⟩ : Fin 4)=h
+  fin_cases h <;> rfl
+
+private theorem complement_long1 {k : ℕ} (a c : Seq) {i : ℕ} (hi : i<4*k) :
+    inter4 (-reverse k a) (-reverse k c) c (-a) i = reverse (4*k) (recovered k a c 1) i := by
+  let h : Fin 4 := ⟨i%4,Nat.mod_lt _ (by decide)⟩
+  have eq : 4*(i/4)+h.val=i := by change 4*(i/4)+i%4=i; omega
+  have re : 4*(k-1-i/4)+h.rev.val = 4*k-1-i := by
+    change 4*(k-1-i/4)+(4-(i%4+1))=4*k-1-i
+    omega
+  change inter4 _ _ _ _ i = inter4 _ _ _ _ (4*k-1-i)
+  rw [← eq,inter4_at]
+  rw [eq,← re,inter4_at]
+  have ii : k-1-(k-1-i/4)=i/4 := by omega
+  clear eq re
+  clear_value h
+  fin_cases h <;> simp [reverse,ii]
+
+theorem qflip {k i : ℕ} (a c : Seq) (hi : i<4*k) :
+    qword k a c (4*k-1-i)=recovered k a c 2 i := by
+  simp [qword,recovered,cat,reverse]
+  split_ifs <;> (try simp only [neg_inj]) <;> first | omega | (apply congrArg _; omega)
+
+def modelA (k : ℕ) (a c : Seq) (s : Fin 4) : Seq :=
+  if s=2 then cat (4*k) (qword k a c) (fun _ => 1)
+  else cat 1 (fun _ => 1) (recovered k a c s)
+
+def modelB (k : ℕ) (a c : Seq) (s : Fin 4) : Seq :=
+  if s=2 then cat (4*k) (qword k a c) (fun _ => -1)
+  else if s=1 then cat (4*k) (reverse (4*k) (recovered k a c s)) (fun _ => -1)
+  else cat 1 (fun _ => 1) (-(recovered k a c s))
+
+private theorem start13 {k : ℕ} (a c : Seq) :
+    (targetInput k a c 1).a 0=1 ∧ (targetInput k a c 3).a 0=1 ∧
+      (targetInput k a c 3).b 0=1 := by
+  simp [targetInput,extract,slots,outputWords,source,cat]
+
+private theorem end1 {k : ℕ} (a c : Seq) :
+    (targetInput k a c 1).b (4*k) = -1 := by
+  change -(outputWords (4*k) (source k a c) 0 ((2*(k:G k))*(((4*k : ℕ):G k)-4*(k:G k)))) = -1
+  read_at k, ((2*(k:G k))*(((4*k : ℕ):G k)-4*(k:G k))), 0, 0
+
+private theorem t0 {k i : ℕ} (a c : Seq) (hi : i<4*k+1) :
+    (targetInput k a c 0).a i=modelA k a c 0 i ∧
+    (targetInput k a c 0).b i=modelB k a c 0 i := by
+  have small : i%(2*(4*k)+1)=i := Nat.mod_eq_of_lt (by omega)
+  have hi' : i≤4*k := by omega
+  simp [targetInput,extract,slots,outputWords,small,hi',source,modelA,modelB,recovered]
+
+private theorem t2 {k i : ℕ} (a c : Seq) (hi : i<4*k+1) :
+    (targetInput k a c 2).a i=modelA k a c 2 i ∧
+    (targetInput k a c 2).b i=modelB k a c 2 i := by
+  by_cases early : i<4*k
+  · have hz : ((i:G k)-4*(k:G k)).val=(4*k+1+i : ℕ) := by
+      apply value _ (by omega)
+      push_cast
+      linear_combination -modulus_zero k
+    change outputWords (4*k) (source k a c) 2 ((i:G k)-4*(k:G k)) = _ ∧
+      -outputWords (4*k) (source k a c) 1 ((i:G k)-4*(k:G k)) = _
+    unfold outputWords
+    rw [hz]
+    simp [source,modelA,modelB,cat,early,show ¬4*k+1+i<4*k+1 by omega]
+  · have eq : i=4*k := by omega
+    subst i
+    simp [targetInput,extract,slots,outputWords,source,modelA,modelB,cat]
+
+private theorem t1 {k i : ℕ} (a c : Seq) (hi : i<4*k+1) :
+    (targetInput k a c 1).a i=modelA k a c 1 i ∧
+    (targetInput k a c 1).b i=modelB k a c 1 i := by
+  constructor
+  · cases i with
+    | zero => simpa [modelA,cat] using (start13 a c (k := k)).1
+    | succ i =>
+      simpa [modelA,cat,recovered] using
+        gather_succ (targetInput k a c 1).a (-reverse k a) (reverse k c) (-c) (-a)
+          (fun j hj h => lane1a hj a c h) i (by omega)
+  · by_cases early : i<4*k
+    · have l := gather (targetInput k a c 1).b (-reverse k a) (-reverse k c) c (-a)
+        (fun j hj h => lane1b hj a c h) i early
+      rw [complement_long1 a c early] at l
+      simpa [modelB,cat,early] using l
+    · have eq : i=4*k := by omega
+      subst i
+      simpa [modelB,cat] using end1 (k := k) a c
+
+private theorem t3 {k i : ℕ} (a c : Seq) (hi : i<4*k+1) :
+    (targetInput k a c 3).a i=modelA k a c 3 i ∧
+    (targetInput k a c 3).b i=modelB k a c 3 i := by
+  cases i with
+  | zero => simpa [modelA,modelB,cat] using (start13 a c (k := k)).2
+  | succ i =>
+    have hi' : i<4*k := by omega
+    have aa := gather_succ (targetInput k a c 3).a (reverse k a) (-reverse k c) (-c) (-a)
+      (fun j hj h => lane3a hj a c h) i hi'
+    have bb := gather_succ (targetInput k a c 3).b (-reverse k a) (reverse k c) c a
+      (fun j hj h => lane3b hj a c h) i hi'
+    have neg := inter_neg (reverse k a) (-reverse k c) (-c) (-a) i
+    simp only [neg_neg] at neg
+    rw [neg] at bb
+    simpa [modelA,modelB,cat,recovered] using And.intro aa bb
+
+theorem read_models (k : ℕ) (a c : Seq) (s : Fin 4) :
+    WordEq (4*k+1) (targetInput k a c s).a (modelA k a c s) ∧
+    WordEq (4*k+1) (targetInput k a c s).b (modelB k a c s) := by
+  have reads (i : ℕ) (hi : i<4*k+1) :
+      (targetInput k a c s).a i=modelA k a c s i ∧
+      (targetInput k a c s).b i=modelB k a c s i := by
+    fin_cases s
+    · exact t0 a c hi
+    · exact t1 a c hi
+    · exact t2 a c hi
+    · exact t3 a c hi
+  exact ⟨fun i hi => (reads i hi).1, fun i hi => (reads i hi).2⟩
+
+#print axioms read_models
+
+theorem recovered_delta {k : ℕ} (a c : Seq) (s : Fin 4) {i : ℕ} (hi : i<4*k) :
+    delta (4*k) (targetInput k a c s) (i+1)=2*recovered k a c s i := by
+  obtain ⟨aw,bw⟩ := read_models k a c s
+  rw [delta,corr_congr aw,corr_congr bw]
+  have pos : 0 < i+1 := by omega
+  have bound : i+1≤4*k := by omega
+  have idx : 4*k-(i+1)=4*k-1-i := by omega
+  have revIndex : 4*k-1-(4*k-1-i)=i := by omega
+  have flip := qflip a c hi
+  fin_cases s <;> simp [modelA,modelB,prefixTerm _ _ pos bound,suffix _ _ pos bound,corr_negative,
+    corr_reverse,idx,reverse,revIndex,flip] <;> ring
+
+theorem recovered_of_equiv {k : ℕ} (a c : Seq) {s t : Fin 4}
+    (equ : EquivInput (4*k) (targetInput k a c s) (targetInput k a c t)) :
+    ∃ e d : ℤ, Sign e ∧ Sign d ∧
+      ∀ i<4*k, recovered k a c s i = e*d^i*recovered k a c t i := by
+  obtain ⟨e,d,he,hd,h⟩ := covariance equ
+  have sign : Sign (e*d) := by
+    rcases he with he|he <;> rcases hd with hd|hd <;> simp [Sign,he,hd]
+  refine ⟨e*d,d,sign,hd,?_⟩
+  intro i hi
+  have eq := (h (i+1)).1
+  rw [recovered_delta a c s hi,recovered_delta a c t hi,pow_succ] at eq
+  linarith only [eq]
+
+#print axioms recovered_delta
+#print axioms recovered_of_equiv
+
+end DjokovicLiteralReads
+
+/-! Reflection of the recovered long correlations in the four Golay lifts. -/
+namespace DjokovicLiteralReflection
+
+open DjokovicGolay DjokovicGeneralInput DjokovicFourfold DjokovicLiteralWords
+
+def epsilon (i : ℕ) : ℤ := if i%4=0 ∨ i%4=3 then 1 else -1
+
+def mirror (k : ℕ) (w : Seq) (i : ℕ) : ℤ := w i * w (4*k-1-i)
+
+def Matches (k : ℕ) (w v : Seq) : Prop :=
+  ∃ e d : ℤ, Sign e ∧ Sign d ∧ ∀ i<4*k, w i = e*d^i*v i
+
+private theorem sign_sq {x : ℤ} (hx : Sign x) : x^2=1 := by
+  rcases hx with rfl | rfl <;> decide
+
+private theorem sign_nz {x : ℤ} (hx : Sign x) : x ≠ 0 := by
+  rcases hx with rfl | rfl <;> decide
+
+private theorem sign_mul {x y : ℤ} (hx : Sign x) (hy : Sign y) : Sign (x*y) := by
+  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> norm_num [Sign]
+
+private theorem mirrored {k : ℕ} {w v : Seq} (h : Matches k w v) :
+    ∃ d, Sign d ∧ ∀ i<4*k, mirror k w i=d*mirror k v i := by
+  obtain ⟨e,d,he,hd,h⟩ := h
+  refine ⟨d,hd,fun i hi => ?_⟩
+  have bound : 4*k-1-i<4*k := by omega
+  have odd : d^(4*k-1)=d := by
+    rw [show 4*k-1=2*(2*k-1)+1 by omega, pow_succ, pow_mul, sign_sq hd, one_pow, one_mul]
+  unfold mirror
+  rw [h i hi,h _ bound]
+  calc
+    _ = e^2 * d^(i+(4*k-1-i)) * (v i * v (4*k-1-i)) := by rw [pow_add]; ring
+    _ = _ := by rw [show i+(4*k-1-i)=4*k-1 by omega,odd,sign_sq he,one_mul]
+
+private theorem block_mirror (k : ℕ) (a c : Seq) (s : Fin 4) (hs : s=0 ∨ s=2) :
+    ∃ b : ℤ, Sign b ∧ ∀ i<k,
+      mirror k (recovered k a c s) i = b*(a i*c (k-1-i)) ∧
+      mirror k (recovered k a c s) (k+i) = -b*(a i*c (k-1-i)) := by
+  have outside (u : ℕ) : ¬ k+u<k := by omega
+  have left (i : ℕ) (hi : i<k) : 4*k-1-i=k+(k+(k+(k-1-i))) := by omega
+  have right (i : ℕ) (hi : i<k) : 4*k-1-(k+i)=k+(k+(k-1-i)) := by omega
+  have bound (i : ℕ) (hi : i<k) : k-1-i<k := by omega
+  rcases hs with rfl | rfl
+  · refine ⟨-1, Or.inr rfl, fun i hi => ?_⟩
+    simp only [mirror,left i hi,right i hi]
+    simp [recovered,pword,cat,hi,outside,bound i hi]
+  · refine ⟨1, Or.inl rfl, fun i hi => ?_⟩
+    simp only [mirror,left i hi,right i hi]
+    simp [recovered,cat,hi,outside,bound i hi]
+
+private theorem lane_mirror (k : ℕ) (a c : Seq) (ha : ∀ i<k, Sign (a i))
+    (hc : ∀ i<k, Sign (c i)) (s : Fin 4) (hs : s=1 ∨ s=3) :
+    ∃ b : ℤ, Sign b ∧ ∀ i<4*k, mirror k (recovered k a c s) i = b*epsilon i := by
+  have core (j : ℕ) (hj : j<k) (h : Fin 4) :
+      mirror k (recovered k a c 1) (4*j+h.val)=epsilon (4*j+h.val) ∧
+      mirror k (recovered k a c 3) (4*j+h.val)= -epsilon (4*j+h.val) := by
+    have hi : 4*k-1-(4*j+h.val)=4*(k-1-j)+h.rev.val := by
+      change 4*k-1-(4*j+h.val)=4*(k-1-j)+(4-(h.val+1))
+      have := h.isLt
+      omega
+    have hj' : k-1-(k-1-j)=j := by omega
+    have saj := sign_sq (ha j hj)
+    have sac := sign_sq (ha (k-1-j) (by omega))
+    have scj := sign_sq (hc j hj)
+    have scc := sign_sq (hc (k-1-j) (by omega))
+    rw [show recovered k a c 1=inter4 (-reverse k a) (reverse k c) (-c) (-a) by rfl,
+        show recovered k a c 3=inter4 (reverse k a) (-reverse k c) (-c) (-a) by rfl]
+    simp only [mirror,hi,inter4_at]
+    have phase : (4*j+h.val)%4=h.val := by have := h.isLt; omega
+    rw [epsilon,phase]
+    fin_cases h <;> norm_num [reverse,hj',Fin.rev] <;> nlinarith
+  rcases hs with rfl | rfl
+  · refine ⟨1,Or.inl rfl,fun i hi => ?_⟩
+    have h := (core (i/4) (by omega) ⟨i%4, Nat.mod_lt _ (by decide)⟩).1
+    simpa [show 4*(i/4)+i%4=i by omega] using h
+  · refine ⟨-1,Or.inr rfl,fun i hi => ?_⟩
+    have h := (core (i/4) (by omega) ⟨i%4, Nat.mod_lt _ (by decide)⟩).2
+    simpa [show 4*(i/4)+i%4=i by omega] using h
+
+/-- A coincidence between a block word and a four-lane word fixes both
+the seed length residue and the reflected relationship of the seed signs. -/
+theorem cross_necessary {k : ℕ} (hk : 4≤k) (a c : Seq)
+    (ha : ∀ i<k, Sign (a i)) (hc : ∀ i<k, Sign (c i))
+    (s t : Fin 4) (hs : s=0 ∨ s=2) (ht : t=1 ∨ t=3)
+    (hm : Matches k (recovered k a c s) (recovered k a c t)) :
+    k%4=2 ∧ ∃ z, Sign z ∧ ∀ i<k, c (k-1-i)=z*epsilon i*a i := by
+  obtain ⟨b,hb,B⟩ := block_mirror k a c s hs
+  obtain ⟨v,hv,V⟩ := lane_mirror k a c ha hc t ht
+  obtain ⟨d,hd,D⟩ := mirrored hm
+  have sides (i : ℕ) (hi : i<k) :
+      b*(a i*c (k-1-i))=d*(v*epsilon i) ∧
+      -b*(a i*c (k-1-i))=d*(v*epsilon (k+i)) := by
+    have h := B i hi
+    obtain ⟨h0,h1⟩ := h
+    rw [← h0, ← h1,D i (by omega),D (k+i) (by omega),V i (by omega),V (k+i) (by omega)]
+    exact ⟨rfl,rfl⟩
+  have flip (i : ℕ) (hi : i<k) : epsilon (k+i)= -epsilon i := by
+    obtain ⟨h0,h1⟩ := sides i hi
+    apply mul_left_cancel₀ (mul_ne_zero (sign_nz hd) (sign_nz hv))
+    linear_combination -h0-h1
+  constructor
+  · have h0 := flip 0 (by omega)
+    have h1 := flip 1 (by omega)
+    simp only [Nat.add_zero] at h0
+    have hplus : (k+1)%4=(k%4+1)%4 := by omega
+    have hlt := Nat.mod_lt k (by decide : 0<4)
+    interval_cases hr : k%4
+    · norm_num [epsilon,hr] at h0
+    · norm_num [epsilon,hplus,hr] at h1
+    · rfl
+    · norm_num [epsilon,hr] at h0
+  · refine ⟨b*(d*v),sign_mul hb (sign_mul hd hv),fun i hi => ?_⟩
+    calc
+      c (k-1-i) = (b*(a i*c (k-1-i)))*(b*a i) := by
+        calc
+          _ = b^2 * (a i)^2 * c (k-1-i) := by rw [sign_sq hb,sign_sq (ha i hi)]; ring
+          _ = _ := by ring
+      _ = _ := by rw [(sides i hi).1]; ring
+
+private theorem signs_match {k : ℕ} {w v : Seq} (h : Matches k w v) :
+    Matches k v w := by
+  obtain ⟨e,d,he,hd,h⟩ := h
+  refine ⟨e,d,he,hd,fun i hi => ?_⟩
+  rw [h i hi]
+  calc
+    v i = e^2 * (d^2)^i * v i := by rw [sign_sq he, sign_sq hd,one_pow]; ring
+    _ = _ := by rw [← pow_mul, mul_comm 2 i, pow_mul]; ring
+
+theorem matches_comm {k : ℕ} {w v : Seq} : Matches k w v ↔ Matches k v w :=
+  ⟨signs_match,signs_match⟩
+
+private theorem ratio_contradiction {k j : ℕ} (hk : 1<4*k) (hj : j<4*k) {w v : Seq}
+    (r0 : w 0 = -v 0) (r1 : w 1 = -v 1) (rj : w j = v j)
+    (n0 : v 0 ≠ 0) (n1 : v 1 ≠ 0) (nj : v j ≠ 0) :
+    ¬ Matches k w v := by
+  rintro ⟨e,d,he,hd,h⟩
+  have t0 := h 0 (by omega)
+  have t1 := h 1 hk
+  have tj := h j hj
+  rw [r0] at t0
+  rw [r1] at t1
+  rw [rj] at tj
+  rcases he with rfl | rfl <;> rcases hd with rfl | rfl <;>
+    norm_num at t0 t1 tj <;> omega
+
+theorem same_block_impossible {k : ℕ} (hk : 4≤k) (a c : Seq)
+    (ha : ∀ i<k, Sign (a i)) :
+    ¬ Matches k (recovered k a c 0) (recovered k a c 2) := by
+  have h0 : 0<k := by omega
+  have h1 : 1<k := by omega
+  apply ratio_contradiction (j:=k) (by omega) (by omega) <;>
+    simp [recovered,pword,cat,h0,h1,sign_nz (ha 0 h0),sign_nz (ha 1 h1)]
+
+theorem same_lane_impossible {k : ℕ} (hk : 4≤k) (a c : Seq)
+    (ha : ∀ i<k, Sign (a i)) (hc : ∀ i<k, Sign (c i)) :
+    ¬ Matches k (recovered k a c 1) (recovered k a c 3) := by
+  have ar := sign_nz (ha (k-1) (by omega))
+  have cr := sign_nz (hc (k-1) (by omega))
+  have c0 := sign_nz (hc 0 (by omega))
+  apply ratio_contradiction (j:=2) (by omega) (by omega) <;>
+    norm_num [recovered,inter4,reverse,ar,cr,c0]
+
+#print axioms cross_necessary
+#print axioms same_block_impossible
+#print axioms same_lane_impossible
+
+end DjokovicLiteralReflection
+
+/-! Compress the two sign classes of the period-four mask (+,-,-,+).
+At even compressed lags one original lag contributes. At odd compressed
+lags the two neighboring odd original lags partition the contributions. -/
+namespace DjokovicLiteralCompression
+open DjokovicGolay DjokovicGeneralInput Finset
+
+def epsilon (i : ℕ) : ℤ := if i%4=0 ∨ i%4=3 then 1 else -1
+
+def leftIndex (i : ℕ) : ℕ := if i%2=0 then 2*i else 2*i+1
+def rightIndex (i : ℕ) : ℕ := if i%2=0 then 2*i+1 else 2*i
+
+private def masked (a b : Seq) (i t : ℕ) : ℤ :=
+  a i * b (i+t) * (1+epsilon i*epsilon (i+t))
+
+private def compressed (a b : Seq) (i t : ℕ) : ℤ :=
+  a (leftIndex i) * b (leftIndex (i+t)) + a (rightIndex i) * b (rightIndex (i+t))
+
+set_option maxHeartbeats 1000000 in
+private theorem even_point (a b : Seq) (i h : ℕ) :
+    masked a b (2*i) (4*h) + masked a b (2*i+1) (4*h) =
+    2 * compressed a b i (2*h) := by
+  obtain ⟨j,rfl|rfl⟩ : ∃ j, i=2*j ∨ i=2*j+1 := ⟨i/2,by omega⟩
+  all_goals
+    simp only [masked,compressed,leftIndex,rightIndex,epsilon]
+    simp (disch := omega) only [ite_eq_left,ite_eq_right]
+    ring_nf
+
+set_option maxHeartbeats 1000000 in
+private theorem odd_point (a b : Seq) (i h : ℕ) :
+    masked a b (2*i) (4*h+1) + masked a b (2*i+1) (4*h+1) +
+      (masked a b (2*i) (4*h+3) + masked a b (2*i+1) (4*h+3)) =
+    2 * compressed a b i (2*h+1) := by
+  obtain ⟨j,rfl|rfl⟩ : ∃ j, i=2*j ∨ i=2*j+1 := ⟨i/2,by omega⟩
+  all_goals
+    simp only [masked,compressed,leftIndex,rightIndex,epsilon]
+    simp (disch := omega) only [ite_eq_left,ite_eq_right]
+    ring_nf
+
+private def pad (n : ℕ) (a : Seq) (i : ℕ) : ℤ := if i<n then a i else 0
+
+private theorem full_corr (n : ℕ) (a : Seq) (t : ℕ) :
+    corr n a t = ∑ i ∈ range n, a i * pad n a (i+t) := by
+  unfold corr
+  calc
+    _ = ∑ i ∈ range (n-t), a i*pad n a (i+t) := by
+      apply sum_congr rfl
+      intro i hi
+      have := mem_range.mp hi
+      simp [pad,show i+t<n by omega]
+    _ = _ := by
+      apply sum_subset (range_mono (by omega))
+      intro i _ out
+      have : n-t ≤ i := by simpa using out
+      simp [pad,show ¬i+t<n by omega]
+
+private theorem paired (m : ℕ) (f : ℕ→ℤ) :
+    (∑ i ∈ range (2*m), f i) = ∑ i ∈ range m, (f (2*i)+f (2*i+1)) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [show 2*(m+1)=2*m+1+1 by omega,sum_range_succ,sum_range_succ,ih,sum_range_succ]
+    ring
+
+private theorem input_sum (m : ℕ) (a : Seq) (t : ℕ) :
+    corr (2*m) a t + corr (2*m) (fun i => epsilon i*a i) t =
+      ∑ i ∈ range m, (masked a (pad (2*m) a) (2*i) t + masked a (pad (2*m) a) (2*i+1) t) := by
+  rw [full_corr,full_corr,←sum_add_distrib,←paired m (fun i => masked a (pad (2*m) a) i t)]
+  apply sum_congr rfl
+  intro i _
+  simp only [masked,pad]
+  split_ifs <;> ring
+
+private theorem out_sum (m : ℕ) (a : Seq) (t : ℕ) :
+    corr m (a ∘ leftIndex) t + corr m (a ∘ rightIndex) t =
+    ∑ i ∈ range m, compressed a (pad (2*m) a) i t := by
+  rw [full_corr,full_corr,←sum_add_distrib]
+  apply sum_congr rfl
+  intro i _
+  have l : leftIndex (i+t) < 2*m ↔ i+t < m := by unfold leftIndex; split <;> omega
+  have r : rightIndex (i+t) < 2*m ↔ i+t < m := by unfold rightIndex; split <;> omega
+  simp only [compressed,pad,l,r,Function.comp_apply]
+
+/-- Puncturing the zero entries in (A+εA)/2 and (A−εA)/2 yields
+two binary words of length m. Complementarity is preserved for every m. -/
+theorem compress_golay (m : ℕ) (a : Seq) (g : Golay (2*m) a (fun i => epsilon i*a i)) :
+    Golay m (a ∘ leftIndex) (a ∘ rightIndex) := by
+  intro t ht
+  rw [out_sum]
+  suffices 2*(∑ i ∈ range m, compressed a (pad (2*m) a) i t)=0 by omega
+  rw [mul_sum]
+  obtain ⟨h,even|odd⟩ : ∃ h, t=2*h ∨ t=2*h+1 := ⟨t/2,by omega⟩
+  · subst t
+    simp_rw [←even_point]
+    rw [←input_sum]
+    exact g _ (by omega)
+  · subst t
+    simp_rw [←odd_point]
+    rw [sum_add_distrib,←input_sum,←input_sum,g _ (by omega),g _ (by omega),add_zero]
+
+#print axioms compress_golay
+
+private def encode {m : ℕ} (x : Seq) : DjokovicExceptionalCount.BWord m :=
+  fun i => decide (x i = -1)
+
+private theorem encode_eq {m : ℕ} (x : Seq) (hx : ∀ i < m, Sign (x i)) :
+    WordEq m (DjokovicExceptionalCount.word (encode (m := m) x)) x := by
+  intro i hi
+  simp only [DjokovicExceptionalCount.word,dite_eq_left hi,encode,DjokovicExceptionalCount.sg]
+  rcases hx i hi with h|h <;> simp [h]
+
+/-- A binary seed and its companion cannot have the reflected period-four
+sign relation forced by a cross comparison of the four inputs. -/
+theorem no_reflected_mask {k : ℕ} (hk : 4≤k) (res : k%4=2) (a c : Seq)
+    (ha : ∀ i<k, Sign (a i)) (g : Golay k a c) (z : ℤ) (hz : Sign z)
+    (rel : ∀ i<k, c (k-1-i)=z*epsilon i*a i) : False := by
+  let f : Seq := fun i => epsilon i*a i
+  have g' : Golay k a f := by
+    intro t ht
+    have equal : WordEq k (reverse k c) (fun i => z*f i) := by
+      intro i hi
+      simpa only [reverse,f,mul_assoc] using rel i hi
+    have ex := corr_congr equal t
+    rw [corr_reverse] at ex
+    rcases hz with rfl|rfl
+    · simp only [one_mul] at ex
+      rw [←ex]
+      exact g t ht
+    · rw [show (fun i => (-1:ℤ)*f i) = -f from by funext i; simp, corr_negative] at ex
+      rw [←ex]
+      exact g t ht
+  let m := k/2
+  have len : 2*m=k := by dsimp [m]; omega
+  have compressed_g := compress_golay m a (by rwa [len])
+  have bl : ∀ i < m, Sign ((a ∘ leftIndex) i) := by
+    intro i hi
+    apply ha
+    unfold leftIndex; split <;> omega
+  have br : ∀ i < m, Sign ((a ∘ rightIndex) i) := by
+    intro i hi
+    apply ha
+    unfold rightIndex; split <;> omega
+  let l : DjokovicExceptionalCount.BWord m := encode (a ∘ leftIndex)
+  let r : DjokovicExceptionalCount.BWord m := encode (a ∘ rightIndex)
+  have encoded : DjokovicExceptionalCount.Ordered m := ⟨(l,r),by
+    intro t ht
+    rw [corr_congr (encode_eq _ bl),corr_congr (encode_eq _ br)]
+    exact compressed_g t ht⟩
+  have odd : Odd m := ⟨k/4,by dsimp [m]; omega⟩
+  exact (DjokovicOddLength.no_odd_golay odd (by omega)).false encoded
+
+#print axioms no_reflected_mask
+
+end DjokovicLiteralCompression
+
+namespace DjokovicLiteralFamily
+
+open DjokovicGolay DjokovicGeneralInput DjokovicFourfold DjokovicLiteralWords DjokovicLiteralReflection
+
+/-- The four concrete base inputs from the given ordered words, without changing its orientation. -/
+theorem every_literal_seed {k : ℕ} (hk : 4 ≤ k) (a c : Seq)
+    (ha : ∀ i<k, Sign (a i)) (hc : ∀ i<k, Sign (c i)) (g : Golay k a c) :
+    Fourfold k a c := by
+  have cross (s t : Fin 4) (hs : s=0 ∨ s=2) (ht : t=1 ∨ t=3) :
+      ¬ Matches k (recovered k a c s) (recovered k a c t) := by
+    intro m
+    obtain ⟨modfour,z,hz,eq⟩ := cross_necessary hk a c ha hc s t hs ht m
+    exact DjokovicLiteralCompression.no_reflected_mask hk modfour a c ha g z hz eq
+  have separated : Separated k a c := by
+    intro s t different equivalent
+    have m : Matches k (recovered k a c s) (recovered k a c t) :=
+      DjokovicLiteralReads.recovered_of_equiv a c equivalent
+    have blocks := same_block_impossible hk a c ha
+    have lanes := same_lane_impossible hk a c ha hc
+    fin_cases s <;> fin_cases t
+    all_goals first
+      | exact different rfl
+      | exact blocks m
+      | exact blocks (matches_comm.mp m)
+      | exact lanes m
+      | exact lanes (matches_comm.mp m)
+      | exact cross _ _ (by decide) (by decide) m
+      | exact cross _ _ (by decide) (by decide) (matches_comm.mp m)
+  have bs := source_base k a c g
+  have b := source_binary k a c ha hc
+  refine ⟨separated,DjokovicHadamard.base_hadamard _ _ b bs,?_⟩
+  intro s
+  have bt := target_binary k a c s b
+  have st := target_base k a c s bs
+  exact ⟨bt,st,DjokovicHadamard.base_hadamard _ _ bt st,target_equiv k a c s⟩
+
+#print axioms every_literal_seed
+
+end DjokovicLiteralFamily
+
+/-! Exact input-class partition for all eight ordered binary Golay seeds of
+length two. Positive identifications use paths through the original moves.
+The full long-correlation difference distinguishes the other classes. -/
+namespace DjokovicLiteralTwo
+open DjokovicGolay DjokovicGeneralInput DjokovicFourfold DjokovicFamily DjokovicLiteralWords
+
+private def digit (j : ℕ) : ℤ := if j%2=0 then 1 else -1
+private def letter (b : Fin 4) : Seq := fun i => if i=0 then digit b.val else digit (b.val/2)
+private def clipped (a : Seq) : Seq := fun i => if i=0 then a 0 else a 1
+private def valid (a c : Fin 4) : Prop :=
+  letter a 0*letter a 1 + letter c 0*letter c 1 = 0
+
+private theorem encode (a : Seq) (h : ∀ i<2, Sign (a i)) :
+    ∃ b, clipped a = letter b := by
+  have two {b : Fin 4} (e0 : a 0 = digit b.val) (e1 : a 1 = digit (b.val/2)) :
+      clipped a = letter b := by funext i; simp only [clipped,letter,e0,e1]
+  rcases h 0 (by decide) with h0|h0 <;> rcases h 1 (by decide) with h1|h1
+  · exact ⟨0,two h0 h1⟩
+  · exact ⟨2,two h0 h1⟩
+  · exact ⟨1,two h0 h1⟩
+  · exact ⟨3,two h0 h1⟩
+
+set_option maxRecDepth 20000 in
+private theorem target_clipped (a c : Seq) (s : Fin 4) :
+    targetInput 2 a c s=targetInput 2 (clipped a) (clipped c) s := by
+  have eq : outputWords 8 (source 2 a c) = outputWords 8 (source 2 (clipped a) (clipped c)) := by
+    funext j x
+    fin_cases j <;> fin_cases x <;> rfl
+  unfold targetInput
+  rw [eq]
+
+private def v (b : Bool) : ℤ := if b then -1 else 1
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 50000 in
+private theorem different_words :
+    ∀ a c : Fin 4, valid a c → ∀ s t : Fin 4, ∀ e d : Bool,
+      (∀ j : Fin 8, recovered 2 (letter a) (letter c) s j =
+        v e * v d^j.val * recovered 2 (letter a) (letter c) t j) →
+      (s=t ∨ (letter a 1=letter c 0 ∧ s.val/2=t.val/2)) := by
+  unfold valid
+  decide +kernel
+
+private def firstPath (a : Fin 4) : List Move :=
+  if letter a 0=letter a 1 then [.revA,.negA,.negC,.revD,.swapAB]
+  else [.revB,.negB,.revD,.negD]
+private def secondPath (a : Fin 4) : List Move :=
+  if letter a 0=letter a 1 then [.revA,.revB,.negB,.negC,.swapAB,.swapQuads]
+  else [.revA,.revB,.negB,.negD,.swapQuads]
+
+private def chain (u : Input) (ms : List Move) := ms.foldl (fun w m => act 8 m w) u
+private theorem run_chain (u : Input) (ms : List Move) : EquivInput 8 u (chain u ms) := by
+  induction ms generalizing u with
+  | nil => exact .same ⟨fun _ _ => rfl,fun _ _ => rfl,fun _ _ => rfl,fun _ _ => rfl⟩
+  | cons m tl ih => exact (EquivInput.step m u).trans (ih (act 8 m u))
+
+private def bounds (w x : Input) : Prop :=
+  (∀ i : Fin 9, w.a i=x.a i ∧ w.b i=x.b i) ∧ (∀ j : Fin 8, w.c j=x.c j ∧ w.d j=x.d j)
+private def target (a c : Fin 4) := targetInput 2 (letter a) (letter c)
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 50000 in
+private theorem paths :
+    ∀ a c : Fin 4, valid a c → letter a 1=letter c 0 →
+      bounds (chain (target a c 0) (firstPath a)) (target a c 1) ∧
+      bounds (chain (target a c 2) (secondPath a)) (target a c 3) := by
+  unfold valid bounds
+  decide +kernel
+
+private theorem from_bounds {u w : Input} (h : bounds u w) : EquivInput 8 u w :=
+  .same ⟨fun i hi => (h.1 ⟨i,hi⟩).1,fun i hi => (h.1 ⟨i,hi⟩).2,
+    fun j hj => (h.2 ⟨j,hj⟩).1,fun j hj => (h.2 ⟨j,hj⟩).2⟩
+
+private theorem model (a c : Fin 4) (g : valid a c) (s t : Fin 4) :
+    EquivInput 8 (target a c s) (target a c t) ↔
+      s=t ∨ (letter a 1=letter c 0 ∧ s.val/2=t.val/2) := by
+  constructor
+  · intro eq
+    obtain ⟨e,d,he,hd,matchWord⟩ :=
+      DjokovicLiteralReads.recovered_of_equiv (k := 2) (s := s) (t := t) (letter a) (letter c) eq
+    have cast {v' : ℤ} (h : Sign v') : ∃ b, v b=v' := by
+      rcases h with rfl|rfl
+      · exact ⟨false,rfl⟩
+      · exact ⟨true,rfl⟩
+    obtain ⟨be,rfl⟩ := cast he
+    obtain ⟨bd,rfl⟩ := cast hd
+    exact different_words a c g s t be bd (fun j => matchWord j j.isLt)
+  · rintro (rfl|⟨bad,same⟩)
+    · exact from_bounds ⟨fun _ => ⟨rfl,rfl⟩,fun _ => ⟨rfl,rfl⟩⟩
+    obtain ⟨a01,a23⟩ := paths a c g bad
+    have eq01 := (run_chain _ _).trans (from_bounds a01)
+    have eq23 := (run_chain _ _).trans (from_bounds a23)
+    fin_cases s <;> fin_cases t <;> first
+      | exact from_bounds ⟨fun _ => ⟨rfl,rfl⟩,fun _ => ⟨rfl,rfl⟩⟩
+      | exact eq01
+      | exact eq01.symm
+      | exact eq23
+      | exact eq23.symm
+      | exact (by decide : ¬ _ ) same |>.elim
+
+/-- The four given recuts represent four distinct classes if A₁≠C₀.
+Otherwise the partition into classes is precisely {0,1} and {2,3}. -/
+theorem exact_partition (a c : Seq) (ha : ∀ i<2, Sign (a i)) (hc : ∀ i<2, Sign (c i))
+    (g : Golay 2 a c) (s t : Fin 4) :
+    EquivInput 8 (targetInput 2 a c s) (targetInput 2 a c t) ↔
+      s=t ∨ (a 1=c 0 ∧ s.val/2=t.val/2) := by
+  obtain ⟨b,hb⟩ := encode a ha
+  obtain ⟨d,hd⟩ := encode c hc
+  have e0 : a 0=letter b 0 := congrFun hb 0
+  have e1 : a 1=letter b 1 := congrFun hb 1
+  have f0 : c 0=letter d 0 := congrFun hd 0
+  have f1 : c 1=letter d 1 := congrFun hd 1
+  have ok : valid b d := by
+    unfold valid
+    simpa only [corr,show 2-1=1 by decide,Finset.sum_range_one,zero_add,e0,e1,f0,f1] using g 1 (by decide)
+  rw [target_clipped a c s,target_clipped a c t,hb,hd,e1,f0]
+  exact model b d ok s t
+
+#print axioms exact_partition
+
+theorem fourfold_iff (a c : Seq) (ha : ∀ i<2, Sign (a i)) (hc : ∀ i<2, Sign (c i))
+    (g : Golay 2 a c) : Fourfold 2 a c ↔ a 1≠c 0 := by
+  constructor
+  · intro four eq
+    exact four.1 0 1 (by decide) ((exact_partition a c ha hc g 0 1).2 (Or.inr ⟨eq,by decide⟩))
+  · intro ne
+    have bin := source_binary 2 a c ha hc
+    have base := source_base 2 a c g
+    refine ⟨?_,DjokovicHadamard.base_hadamard _ _ bin base,?_⟩
+    · intro i j distinct equivalent
+      rcases (exact_partition a c ha hc g i j).1 equivalent with same|⟨bad,_⟩
+      · exact distinct same
+      · exact ne bad
+    · intro i
+      have b := target_binary 2 a c i bin
+      have h := target_base 2 a c i base
+      exact ⟨b,h,DjokovicHadamard.base_hadamard _ _ b h,target_equiv 2 a c i⟩
+
+#print axioms fourfold_iff
+end DjokovicLiteralTwo
