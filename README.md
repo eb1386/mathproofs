@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: regularity spectra for graph edge ideals and higher-degree squarefree ideals with a prescribed number of bad vertices (đào and nair, arxiv 2611.40114, question 7.4). [link](dao-nair-bad-vertices/). exact check, not lean checked yet
 - disproved: đoković’s base-sequence question (arxiv 1002.4008, section 3). every ordered binary golay seed of length at least four gives four input classes with one hadamard output class. all eight length-two seeds classified. lean checked. [link](djokovic-base-map/)
 - proved: the eleven order-356 hunting hadamards sequence classes give exactly 44 skew hadamard matrix classes and 15,664 pairwise nonisomorphic rigid tournaments. [link](russo-356-equivalence/). exact check, not lean checked yet
 - proved: a group of order $`p^{2a+1}`$ admitting a skew hadamard difference set has exponent at most $`p^{a+1}`$, with equality at order 27 (garcia, arxiv 2606.13536, discussion after conjecture 2.9). [link](garcia-skew-exponent/). lean checked

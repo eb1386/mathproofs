@@ -101,3 +101,7 @@ lean_lib «russo-356-equivalence» where
 @[default_target]
 lean_lib «djokovic-base-map» where
   roots := #[`«djokovic-base-map».Proof]
+
+@[default_target]
+lean_lib «dao-nair-bad-vertices» where
+  roots := #[`«dao-nair-bad-vertices».Proof]
