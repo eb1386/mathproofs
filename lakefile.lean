@@ -85,3 +85,7 @@ lean_lib «krlt-rank-seven-specializations» where
 @[default_target]
 lean_lib «dickson-seven-even» where
   roots := #[`«dickson-seven-even».Proof]
+
+@[default_target]
+lean_lib «garcia-skew-p-groups» where
+  roots := #[`«garcia-skew-p-groups».Proof]

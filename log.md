@@ -1,3 +1,4 @@
+2026-12-02 proved garcia's conjecture 2.9 on the orders of groups admitting skew hadamard difference sets.
 2026-12-01 proved the paley-type difference counts for the even-degree dickson square images asked about by ding, pott and wang.
 2026-11-30 corrected inline formula rendering in the rank-seven monodromy proof.
 2026-11-30 classified all coefficients in the characteristic-three rank-seven family and explained its seven ree specializations.
