@@ -93,3 +93,7 @@ lean_lib «garcia-skew-p-groups» where
 @[default_target]
 lean_lib «garcia-skew-exponent» where
   roots := #[`«garcia-skew-exponent».Proof]
+
+@[default_target]
+lean_lib «russo-356-equivalence» where
+  roots := #[`«russo-356-equivalence».Proof]
