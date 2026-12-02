@@ -97,3 +97,7 @@ lean_lib «garcia-skew-exponent» where
 @[default_target]
 lean_lib «russo-356-equivalence» where
   roots := #[`«russo-356-equivalence».Proof]
+
+@[default_target]
+lean_lib «djokovic-base-map» where
+  roots := #[`«djokovic-base-map».Proof]
