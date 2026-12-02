@@ -105,3 +105,7 @@ lean_lib «djokovic-base-map» where
 @[default_target]
 lean_lib «dao-nair-bad-vertices» where
   roots := #[`«dao-nair-bad-vertices».Proof]
+
+@[default_target]
+lean_lib «dao-nair-mixed-complement» where
+  roots := #[`«dao-nair-mixed-complement».Proof]

@@ -1,3 +1,4 @@
+2026-12-02 added the sharp mixed-degree thresholds for two complement conventions in question 7.2 of đào and nair.
 2026-12-02 added the exact regularity ranges at each prescribed bad-vertex count in question 7.4 of đào and nair.
 2026-12-02 lean checked four inequivalent inputs from each given binary golay seed of length at least four and the exact class partition for every length-two seed.
 2026-12-02 lean checked the four-input theorem at four times every binary golay length greater than one and reduced the separation proof to two terminal autocorrelations.
