@@ -1,6 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
-- disproved: inequivalent base sequences give equivalent hadamard matrices at order 36 and at every even binary golay length of at least four (đoković, arxiv 1002.4008, question after (3.2)). [link](djokovic-base-map/). lean checked
+- disproved: đoković’s base-sequence question (arxiv 1002.4008, section 3). four input classes share a matrix at four times every binary golay length greater than one. [link](djokovic-base-map/). order-36 and order-68 examples lean checked. general fourfold family not lean checked yet
 - proved: the eleven order-356 hunting hadamards sequence classes give exactly 44 skew hadamard matrix classes and 15,664 pairwise nonisomorphic rigid tournaments. [link](russo-356-equivalence/). exact check, not lean checked yet
 - proved: a group of order $`p^{2a+1}`$ admitting a skew hadamard difference set has exponent at most $`p^{a+1}`$, with equality at order 27 (garcia, arxiv 2606.13536, discussion after conjecture 2.9). [link](garcia-skew-exponent/). lean checked
 - proved: every finite group admitting a skew hadamard difference set is a p-group (garcia, arxiv 2606.13536, conjecture 2.9). [link](garcia-skew-p-groups/). lean checked

@@ -1,3 +1,4 @@
+2026-12-02 proved fourfold collisions at four times every binary golay length greater than one, classified all 490 order-68 outputs of (3.2), and formalized the general gram identity.
 2026-12-02 disproved đoković’s base-sequence equivalence question at order 36 and proved an infinite family at even binary golay lengths.
 2026-12-02 added the full classification within the eleven order-356 sequence classes, giving 44 matrix classes and 15,664 tournaments.
 2026-12-02 added the comparison of eleven order-356 skew hadamard matrices and the 7,832 tournaments obtained from them.

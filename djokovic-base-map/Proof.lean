@@ -941,3 +941,502 @@ theorem infinitely_many_lengths : Set.Infinite {n : ℕ | ∃ p q : Seq, Counter
 #print axioms infinitely_many_lengths
 
 end DjokovicFamily
+
+/-! The Goethals–Seidel row Gram identity for functions on a finite abelian group.
+The block arrays and coordinate offset are exactly those of DjokovicArrayMoves.gs. -/
+namespace DjokovicGram
+
+open DjokovicArrayMoves
+
+variable {G : Type*} [AddCommGroup G]
+
+/-- In a fixed block row, the four word labels permute the four block columns. -/
+private def blockMap (u : Fin 4) : Fin 4 ≃ Fin 4 where
+  toFun := labels u
+  invFun := labels u
+  left_inv := by fin_cases u <;> decide
+  right_inv := by fin_cases u <;> decide
+
+private def shift (a : G) : G ≃ G where
+  toFun z := z+a
+  invFun z := z-a
+  left_inv _ := by simp
+  right_inv _ := by simp
+
+private def reflect (a : G) : G ≃ G where
+  toFun z := a-z
+  invFun z := a-z
+  left_inv _ := by simp
+  right_inv _ := by simp
+
+private def axis (o : G) (u k : Fin 4) (x : G) : G ≃ G :=
+  if u=k then shift (-x)
+  else if u=0 ∨ k=0 then reflect (-o-x) else shift (o+x)
+
+private theorem entry (o : G) (w : Fin 4 → G → ℤ) (u k : Fin 4) (x z : G) :
+    gs o w (u,x) (k,z) = coeff u k * w (labels u k) (axis o u k x z) := by
+  by_cases d : u=k
+  · simp [gs,axis,shift,d,sub_eq_add_neg]
+  by_cases b : u=0 ∨ k=0
+  · simp [gs,axis,reflect,d,b]
+  · simp [gs,axis,shift,d,b,add_comm]
+
+variable [Fintype G]
+
+private def blockDot (o : G) (w : Fin 4 → G → ℤ) (u v k : Fin 4) (x y : G) :=
+  ∑ z : G, gs o w (u,x) (k,z) * gs o w (v,y) (k,z)
+
+private theorem label_exchange (u v k : Fin 4) :
+    let l := labels (labels u v) k
+    labels v l = labels u k ∧ labels u l = labels v k := by
+  decide +revert
+
+private theorem sign_exchange (u v k : Fin 4) (h : u≠v) :
+    let l := labels (labels u v) k
+    coeff u k * coeff v k = -(coeff u l * coeff v l) := by
+  decide +revert
+
+omit [Fintype G] in
+private theorem cross_axis (o x y z : G) (u v k : Fin 4) (h : u≠v) :
+    let l := labels (labels u v) k
+    axis o u l x ((axis o v l y).symm (axis o u k x z)) = axis o v k y z := by
+  fin_cases u <;> fin_cases v <;> fin_cases k <;>
+    simp_all [axis,labels,shift,reflect] <;> abel
+
+/-- Distinct block rows cancel by pairing block columns and exchanging the two word factors. -/
+private theorem off_diagonal (o : G) (w : Fin 4 → G → ℤ) (u v : Fin 4) (h : u≠v) (x y : G) :
+    (∑ k, blockDot o w u v k x y) = 0 := by
+  let mate := blockMap (labels u v)
+  have cancel (k : Fin 4) : blockDot o w u v k x y = -blockDot o w u v (mate k) x y := by
+    let l := mate k
+    let perm := (axis o u k x).trans (axis o v l y).symm
+    change _ = -∑ z : G, gs o w (u,x) (l,z) * gs o w (v,y) (l,z)
+    rw [← Finset.sum_neg_distrib, ← perm.sum_comp]
+    apply Finset.sum_congr rfl
+    intro z _
+    have first : axis o v l y (perm z) = axis o u k x z := Equiv.apply_symm_apply _ _
+    have second : axis o u l x (perm z) = axis o v k y z := cross_axis o x y z u v k h
+    obtain ⟨sw1,sw2⟩ : labels v l = labels u k ∧ labels u l = labels v k := label_exchange u v k
+    have sg : coeff u k * coeff v k = -(coeff u l * coeff v l) := sign_exchange u v k h
+    simp only [entry,first,second,sw1,sw2]
+    linear_combination (w (labels u k) (axis o u k x z) * w (labels v k) (axis o v k y z)) * sg
+  have negated : (∑ k, blockDot o w u v k x y) = -(∑ k, blockDot o w u v k x y) := by
+    calc
+      _ = ∑ k, -blockDot o w u v (mate k) x y := Finset.sum_congr rfl (fun k _ => cancel k)
+      _ = _ := by rw [Finset.sum_neg_distrib, mate.sum_comp (fun k => blockDot o w u v k x y)]
+  omega
+
+def periodic (f : G → ℤ) (t : G) := ∑ z, f z * f (z+t)
+
+private theorem on_diagonal (o : G) (w : Fin 4 → G → ℤ) (u k : Fin 4) (x y : G) :
+    blockDot o w u u k x y = periodic (w (labels u k)) (x-y) := by
+  let moved := if u=k ∨ u=0 ∨ k=0 then x else y
+  let p := axis o u k moved
+  unfold periodic blockDot
+  rw [← p.sum_comp (fun z => w (labels u k) z * w (labels u k) (z+(x-y)))]
+  apply Finset.sum_congr rfl
+  intro z _
+  simp only [entry]
+  have signs : coeff u k * coeff u k = 1 := by fin_cases u <;> fin_cases k <;> decide
+  have factor (a b : ℤ) : coeff u k * a * (coeff u k * b) = a*b := by
+    linear_combination a*b*signs
+  rw [factor]
+  by_cases d : u=k
+  · have step : p z+(x-y)=axis o u k y z := by simp [p,moved,axis,shift,d]; abel
+    rw [step]
+    simp [p,moved,d]
+  by_cases b : u=0 ∨ k=0
+  · have step : p z+(x-y)=axis o u k y z := by simp [p,moved,axis,reflect,d,b]; abel
+    rw [step]
+    simp [p,moved,d,b]
+  · have step : p z+(x-y)=axis o u k x z := by simp [p,moved,axis,shift,d,b]; abel
+    rw [step]
+    simp [p,moved,d,b,mul_comm]
+
+/-- The Gram matrix consists of four identical periodic-correlation blocks on its diagonal. -/
+theorem gram (o : G) (w : Fin 4 → G → ℤ) (i j : Fin 4 × G) :
+    (∑ k, gs o w i k * gs o w j k) =
+    if i.1=j.1 then ∑ a, periodic (w a) (i.2-j.2) else 0 := by
+  rcases i with ⟨u,x⟩
+  rcases j with ⟨v,y⟩
+  rw [Fintype.sum_prod_type]
+  change (∑ k, blockDot o w u v k x y) = if u=v then ∑ a, periodic (w a) (x-y) else 0
+  split_ifs with same
+  · subst v
+    simp_rw [on_diagonal]
+    exact (blockMap u).sum_comp (fun a => periodic (w a) (x-y))
+  · exact off_diagonal o w u v same x y
+
+#print axioms gram
+
+end DjokovicGram
+
+/-! Periodization of the four packed base-sequence words. All correlations use
+actual integer signs. A shift by zero is included, even at base index zero. -/
+
+namespace DjokovicPeriodicBase
+
+open DjokovicGolay DjokovicGeneralInput DjokovicFamily Finset
+
+/-- Splitting a periodic lag into its non-wrapping and wrapping parts. -/
+theorem periodize (m : ℕ) (w : Seq) (t : ZMod (m+1)) :
+    (∑ z : ZMod (m+1), w z.val*w (z+t).val)=
+      corr (m+1) w t.val + corr (m+1) w (m+1-t.val) := by
+  let q := m+1
+  let r := q-t.val
+  have ht : t.val < q := ZMod.val_lt t
+  let f (i : ℕ) := w i*w ((i+t.val)%q)
+  have indices : (∑ z : ZMod (m+1), w z.val*w (z+t).val) = ∑ i∈range q, f i := by
+    simp_rw [ZMod.val_add]
+    exact Fin.sum_univ_eq_sum_range f q
+  rw [indices]
+  have split_sum : (∑ i∈range q, f i) =
+      (∑ i∈range r, f i) + (∑ j∈range t.val, f (r+j)) := by
+    rw [←sum_range_add]
+    exact congrArg (fun l => ∑ i∈range l, f i) (show q=r+t.val by dsimp [r]; omega)
+  rw [split_sum]
+  apply congrArg₂ (·+·)
+  · apply sum_congr rfl
+    intro i hi
+    obtain hi := mem_range.mp hi
+    simp [f,Nat.mod_eq_of_lt (by dsimp [r] at hi; omega : i+t.val<q)]
+  · unfold corr
+    rw [show m+1-(m+1-t.val)=t.val by dsimp [q] at ht; omega]
+    apply sum_congr rfl
+    intro j hj
+    obtain hj := mem_range.mp hj
+    have wrap : r+j+t.val=j+q := by dsimp [r]; omega
+    simp only [f,wrap,Nat.add_mod_right,Nat.mod_eq_of_lt (by omega : j<q)]
+    rw [mul_comm,add_comm r j]
+
+/-- Adding the two aperiodic autocorrelations with opposite suffixes
+cancels precisely the terms meeting both halves. -/
+theorem paired_cat (p s t : ℕ) (a c : Seq) :
+    corr (p+s) (cat p a c) t + corr (p+s) (cat p a (-c)) t =
+      2*(corr p a t+corr s c t) := by
+  let first := p-t
+  let last := s-t
+  let gap := p+s-t-first-last
+  let f (i : ℕ) := cat p a c i * cat p a c (i+t) + cat p a (-c) i * cat p a (-c) (i+t)
+  have split_sum : (∑ i∈range (p+s-t), f i) =
+      ((∑ i∈range first, f i)+(∑ i∈range gap, f (first+i)))+
+        (∑ i∈range last, f (first+gap+i)) := by
+    rw [←sum_range_add,←sum_range_add]
+    apply congrArg (fun l => ∑ i∈range l, f i)
+    dsimp [gap,first,last]
+    omega
+  have before : (∑ i∈range first, f i)=2*corr p a t := by
+    rw [corr,mul_sum]
+    apply sum_congr rfl
+    intro i hi
+    obtain hi := mem_range.mp hi
+    dsimp [first] at hi
+    simp only [f,cat,ite_eq_left (by omega : i<p),ite_eq_left (by omega : i+t<p)]
+    ring
+  have crossing : (∑ i∈range gap, f (first+i))=0 := by
+    apply sum_eq_zero
+    intro i hi
+    obtain hi := mem_range.mp hi
+    have a1 : first+i<p := by dsimp [first,gap,last] at *; omega
+    have a2 : p ≤ first+i+t := by dsimp [first]; omega
+    simp [f,cat,a1,Nat.not_lt.mpr a2]
+  have after : (∑ i∈range last, f (first+gap+i))=2*corr s c t := by
+    rw [corr,mul_sum]
+    apply sum_congr rfl
+    intro i hi
+    obtain hi := mem_range.mp hi
+    have idx : first+gap=p := by dsimp [first,gap,last] at *; omega
+    simp only [idx,f,cat,ite_eq_right (by omega : ¬p+i<p),
+      ite_eq_right (by omega : ¬p+i+t<p),show p+i-p=i by omega,
+      show p+i+t-p=i+t by omega,Pi.neg_apply,neg_mul_neg]
+    ring
+  change (∑ i∈_,_)+(∑ i∈_,_)=_
+  rw [←sum_add_distrib]
+  change (∑ i∈range (p+s-t), f i)=_
+  rw [split_sum,before,crossing,after]
+  ring
+
+private def packed (n : ℕ) (x : Input) : Fin 4 → Seq :=
+  ![cat (n+1) x.a x.c, cat (n+1) x.a (-x.c),cat (n+1) x.b x.d,cat (n+1) x.b (-x.d)]
+
+private theorem words_eq (n : ℕ) (x : Input) (k : Fin 4) (z : ZMod (2*n+1)) :
+    outputWords n x k z=packed n x k z.val := by
+  by_cases small : z.val<n+1 <;> fin_cases k <;> simp [packed,outputWords,cat,small]
+
+theorem word_sign (n : ℕ) (x : Input) (bin : Binary n x) (k : Fin 4) (z : ZMod (2*n+1)) :
+    Sign (outputWords n x k z) := by
+  have ht := ZMod.val_lt z
+  have negsign {s : ℤ} (h : Sign s) : Sign (-s) := by
+    rcases h with rfl|rfl <;> norm_num [Sign]
+  by_cases small : z.val<n+1
+  · fin_cases k <;> simp [outputWords,small,bin.1 _ small,bin.2.1 _ small]
+  · have bound : z.val-(n+1)<n := by omega
+    fin_cases k <;> simp [outputWords,small,bin.2.2.1 _ bound,bin.2.2.2 _ bound,
+      negsign (bin.2.2.1 _ bound),negsign (bin.2.2.2 _ bound)]
+
+private def baseCorr (n : ℕ) (x : Input) (t : ℕ) :=
+  corr (n+1) x.a t+corr (n+1) x.b t+corr n x.c t+corr n x.d t
+
+private theorem packed_corr (n : ℕ) (x : Input) (t : ℕ) :
+    (∑ k : Fin 4, corr (2*n+1) (packed n x k) t)=2*baseCorr n x t := by
+  have a := paired_cat (n+1) n t x.a x.c
+  have b := paired_cat (n+1) n t x.b x.d
+  rw [show n+1+n=2*n+1 by omega] at a b
+  rw [Fin.sum_univ_four]
+  change corr _ (cat _ x.a x.c) _ + corr _ (cat _ x.a (-x.c)) _ +
+      corr _ (cat _ x.b x.d) _ + corr _ (cat _ x.b (-x.d)) _ =
+      2*(corr _ x.a _+corr _ x.b _+corr _ x.c _+corr _ x.d _)
+  linear_combination a+b
+
+private theorem at_zero (n : ℕ) (w : Seq) (bin : ∀ i<n, Sign (w i)) :
+    corr n w 0=(n:ℤ) := by
+  unfold corr
+  simp only [Nat.sub_zero,Nat.add_zero]
+  calc
+    _ = ∑ _i∈range n, (1:ℤ) := by
+      apply sum_congr rfl
+      intro i hi
+      rcases bin i (mem_range.mp hi) with val|val <;> rw [val] <;> decide
+    _ = _ := by simp
+
+theorem periodic_gram (n : ℕ) (x : Input) (bin : Binary n x) (bs : DjokovicGeneralInput.IsBase n x)
+    (t : ZMod (2*n+1)) :
+    (∑ k : Fin 4, ∑ z : ZMod (2*n+1),
+      outputWords n x k z * outputWords n x k (z+t)) =
+      if t=0 then ((8*n+4:ℕ):ℤ) else 0 := by
+  simp_rw [words_eq,periodize]
+  rw [sum_add_distrib,packed_corr,packed_corr]
+  have last : 0<2*n+1-t.val := by have := ZMod.val_lt t; omega
+  have other : baseCorr n x (2*n+1-t.val)=0 := bs _ last
+  rw [other,mul_zero,add_zero]
+  by_cases zero : t=0
+  · subst t
+    rw [ite_eq_left rfl]
+    simp only [ZMod.val_zero,baseCorr,at_zero _ _ bin.1,at_zero _ _ bin.2.1,
+      at_zero _ _ bin.2.2.1,at_zero _ _ bin.2.2.2,Nat.cast_add,Nat.cast_mul,Nat.cast_one,
+      Nat.cast_ofNat]
+    ring
+  · have pos : 0<t.val := by
+      by_contra! no
+      have a : t.val=0 := by omega
+      apply zero
+      simpa only [ZMod.natCast_zmod_val,Nat.cast_zero] using
+        congrArg (fun i : ℕ => (i:ZMod (2*n+1))) a
+    rw [ite_eq_right zero,show baseCorr n x t.val=0 from bs _ pos,mul_zero]
+
+#print axioms periodize
+#print axioms paired_cat
+#print axioms word_sign
+#print axioms periodic_gram
+
+/-- Periodic cancellation of the four *packed* words recovers the
+aperiodic base equations. The opposite shift lies beyond every constituent
+support when the positive shift is at most n. No sign hypothesis is needed. -/
+theorem base_iff_periodic_zero (n : ℕ) (x : Input) :
+    DjokovicGeneralInput.IsBase n x ↔
+      ∀ t : ZMod (2*n+1), t≠0 →
+        (∑ k : Fin 4, ∑ z : ZMod (2*n+1),
+          outputWords n x k z * outputWords n x k (z+t))=0 := by
+  have fold (t : ZMod (2*n+1)) :
+      (∑ k : Fin 4, ∑ z : ZMod (2*n+1),
+        outputWords n x k z * outputWords n x k (z+t)) =
+        2*baseCorr n x t.val+2*baseCorr n x (2*n+1-t.val) := by
+    simp_rw [words_eq,periodize]
+    rw [sum_add_distrib,packed_corr,packed_corr]
+  have beyond (j : ℕ) (bound : n < j) : baseCorr n x j=0 := by
+    simp [baseCorr,corr,show n+1-j=0 by omega,show n-j=0 by omega]
+  constructor
+  · intro bs t nz
+    rw [fold]
+    have pos : 0<t.val := by
+      by_contra! no
+      apply nz
+      rw [←ZMod.natCast_zmod_val t,show t.val=0 by omega,Nat.cast_zero]
+    have other : 0<2*n+1-t.val := by have := ZMod.val_lt t; omega
+    rw [show baseCorr n x t.val=0 from bs _ pos,
+      show baseCorr n x (2*n+1-t.val)=0 from bs _ other]
+    norm_num
+  · intro zero t ht
+    change baseCorr n x t=0
+    by_cases bound : t ≤ n
+    · have val : (t:ZMod (2*n+1)).val=t := ZMod.val_natCast_of_lt (by omega)
+      have nz : (t:ZMod (2*n+1))≠0 := by
+        intro bad
+        rw [bad,ZMod.val_zero] at val
+        omega
+      have e := zero t nz
+      rw [fold,val,beyond (2*n+1-t) (by omega)] at e
+      omega
+    · exact beyond t (by omega)
+
+#print axioms base_iff_periodic_zero
+
+end DjokovicPeriodicBase
+
+/-! Formal substitution of the base-sequence identities into the literal
+Goethals–Seidel matrix of (3.2), including the singleton boundary case. -/
+namespace DjokovicHadamard
+
+open DjokovicGolay DjokovicGeneralInput DjokovicArrayMoves DjokovicFamily
+
+def Hadamard (n : ℕ) (u : Input) : Prop :=
+  (∀ i j, Sign (output n u i j)) ∧ ∀ i j,
+    (∑ k, output n u i k * output n u j k) =
+      if i=j then ((8*n+4 : ℕ) : ℤ) else 0
+
+/-- Every binary base input of lengths (n+1,n+1,n,n) gives a Hadamard
+matrix under the original four concatenations, at every natural index. -/
+theorem base_hadamard (n : ℕ) (u : Input) (binary : Binary n u)
+    (base : DjokovicGeneralInput.IsBase n u) : Hadamard n u := by
+  constructor
+  · rintro ⟨i,x⟩ ⟨j,y⟩
+    let t := if i=j then y-x else if i=0 ∨ j=0 then -1-x-y else 1+x+y
+    change Sign (coeff i j * outputWords n u (labels i j) t)
+    have block : Sign (coeff i j) := by unfold Sign; fin_cases i <;> fin_cases j <;> decide
+    have word := DjokovicPeriodicBase.word_sign n u binary (labels i j) t
+    rcases block with hb|hb <;> rcases word with hw|hw <;> norm_num [Sign,hb,hw]
+  · rintro ⟨i,x⟩ ⟨j,y⟩
+    unfold output
+    rw [DjokovicGram.gram]
+    simp only [DjokovicGram.periodic]
+    rw [DjokovicPeriodicBase.periodic_gram n u binary base]
+    by_cases hi : i=j <;> by_cases hx : x=y <;> simp [hi,hx,sub_eq_zero]
+
+theorem counterexample_gram {n : ℕ} {p q : Seq} (h : Counterexample n p q) :
+    Hadamard n (firstInput n p q) ∧ Hadamard n (secondInput n p q) := by
+  obtain ⟨bs,bt,hs,ht,_⟩ := h
+  exact ⟨base_hadamard n _ bs hs,base_hadamard n _ bt ht⟩
+
+#print axioms base_hadamard
+#print axioms counterexample_gram
+
+end DjokovicHadamard
+
+/-! Four inequivalent members of BS(9,8) whose 68 by 68 images under
+equation (3.2) are signed equivalent to a common Hadamard matrix. -/
+
+namespace DjokovicFourfold68
+
+open DjokovicGolay DjokovicGeneralInput DjokovicFamily
+
+def digit (w i : ℕ) : ℤ := if w / (2^i) % 2 = 1 then -1 else 1
+
+def words (a b c d : ℕ) : Input := ⟨digit a,digit b,digit c,digit d⟩
+
+/-- A set bit is a minus sign at the position numbered from zero on the left. -/
+def witness : Fin 4 → Input :=
+  ![words 222 288 58 58, words 12 352 172 202,
+    words 58 314 144 144, words 106 404 159 96]
+
+private theorem digit_binary (w i : ℕ) : Sign (digit w i) := by
+  unfold digit Sign
+  split <;> simp
+
+private theorem words_binary (a b c d : ℕ) : Binary 8 (words a b c d) :=
+  ⟨fun i _ => digit_binary a i, fun i _ => digit_binary b i,
+   fun i _ => digit_binary c i, fun i _ => digit_binary d i⟩
+
+theorem inputs_binary (s : Fin 4) : Binary 8 (witness s) := by
+  fin_cases s <;> apply words_binary
+
+private theorem raw_base : ∀ (s : Fin 4) (i : Fin 9),
+    let w := witness s
+    let t := i.val+1
+    corr 9 w.a t+corr 9 w.b t+corr 8 w.c t+corr 8 w.d t=0 := by decide +kernel
+
+theorem inputs_base (s : Fin 4) : DjokovicGeneralInput.IsBase 8 (witness s) := by
+  intro t ht
+  by_cases h : t ≤ 9
+  · have a := raw_base s ⟨t-1, by omega⟩
+    simpa only [Nat.sub_add_cancel ht] using a
+  · simp [corr, show 9-t=0 by omega, show 8-t=0 by omega]
+
+private def choiceSign (b : Bool) : ℤ := if b then -1 else 1
+
+private theorem differences : ∀ (i j : Fin 4), i≠j → ∀ e d : Bool,
+    ∃ t : Fin 9, ¬(delta 8 (witness i) t=choiceSign e*(choiceSign d)^t.val*delta 8 (witness j) t ∧
+        total 8 (witness i) t=(choiceSign d)^t.val*total 8 (witness j) t) := by decide +kernel
+
+theorem inequivalent {i j : Fin 4} (h : i≠j) :
+    ¬ EquivInput 8 (witness i) (witness j) := by
+  intro equiv
+  obtain ⟨e,d,he,hd,data⟩ := covariance equiv
+  have signChoice {x : ℤ} (hx : Sign x) : ∃ b : Bool, x=choiceSign b := by
+    rcases hx with rfl|rfl
+    · exact ⟨false,rfl⟩
+    · exact ⟨true,rfl⟩
+  obtain ⟨b,rfl⟩ := signChoice he
+  obtain ⟨c,rfl⟩ := signChoice hd
+  obtain ⟨t,ne⟩ := differences i j h b c
+  exact ne (data t)
+
+abbrev Axis := Index 8
+
+/-- Each triple gives the destination block, offset, and unit multiplier. -/
+private abbrev Triple := Fin 4 × ZMod 17 × ZMod 17
+private def maps (s : Fin 4) (row : Bool) : Fin 4 → Triple :=
+  match s.val,row with
+  | 0,_     => fun b => (b,0,1)
+  | 1,true  => ![(2,6,13),(3,10,4),(0,15,13),(1,1,4)]
+  | 1,false => ![(0,2,4),(1,14,13),(2,10,4),(3,6,13)]
+  | 2,true  => ![(0,1,1),(3,16,16),(1,0,1),(2,16,16)]
+  | 2,false => ![(1,7,16),(2,8,1),(0,8,16),(3,8,1)]
+  | _,_     => ![(2,6,13),(1,6,13),(3,6,13),(0,6,13)]
+
+private def place (s : Fin 4) (row : Bool) (x : Axis) : Axis :=
+  let (b,c,v) := maps s row x.1
+  (b,c+v*x.2)
+
+private def flip (s : Fin 4) (row : Bool) (x : Axis) : ℤ :=
+  match s.val,row with
+  | 0,_ => 1
+  | 3,_ => if x.1.val ≥ 2 then -1 else 1
+  | _,true => if x.1=1 ∨ x.1=2 then -1 else 1
+  | _,false => if x.1=1 ∨ x.1=3 then -1 else 1
+
+private theorem placement : ∀ (s : Fin 4) (row : Bool) (i j : Axis),
+    place s row i=place s row j → i=j := by decide +kernel
+
+private noncomputable def perm (s : Fin 4) (row : Bool) : Axis ≃ Axis :=
+  Equiv.ofBijective (place s row) (Finite.injective_iff_bijective.mp (placement s row))
+
+private theorem bin_flips : ∀ (s : Fin 4) (row : Bool) (i : Axis),
+    Sign (flip s row i) := by unfold Sign; decide +kernel
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+private theorem entries : ∀ (s : Fin 4) (i j : Axis),
+    output 8 (witness 0) i j =
+      flip s true i*flip s false j*output 8 (witness s) (place s true i) (place s false j) := by
+  decide +kernel
+
+theorem common_image (s : Fin 4) : OutputEquiv 8 (witness s) (witness 0) :=
+  ⟨perm s true,perm s false,flip s true,flip s false,bin_flips s true,bin_flips s false,entries s⟩
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+/-- The order-68 common representative has literal Gram matrix 68 times the identity. -/
+theorem reference_gram : ∀ i j : Axis,
+    (∑ k : Axis, output 8 (witness 0) i k * output 8 (witness 0) j k) =
+      if i=j then 68 else 0 := by
+  decide +kernel
+
+/-- Four pairwise distinct input classes all contain the same output class.
+The common matrix is the image of the first explicitly given input. -/
+theorem fourfold :
+    (∀ s, Binary 8 (witness s) ∧ DjokovicGeneralInput.IsBase 8 (witness s)) ∧
+    (∀ i j, i≠j → ¬EquivInput 8 (witness i) (witness j)) ∧
+    (∀ s, OutputEquiv 8 (witness s) (witness 0)) ∧
+    (∀ i j : Axis, (∑ k : Axis, output 8 (witness 0) i k * output 8 (witness 0) j k) =
+      if i=j then 68 else 0) :=
+  ⟨fun s => ⟨inputs_binary s, inputs_base s⟩,fun _ _ h => inequivalent h,
+    common_image,reference_gram⟩
+
+#print axioms inputs_binary
+#print axioms inputs_base
+#print axioms inequivalent
+#print axioms common_image
+#print axioms reference_gram
+#print axioms fourfold
+
+end DjokovicFourfold68
