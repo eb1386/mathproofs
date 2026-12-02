@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: a group of order $`p^{2a+1}`$ admitting a skew hadamard difference set has exponent at most $`p^{a+1}`$, with equality at order 27 (garcia, arxiv 2606.13536, discussion after conjecture 2.9). [link](garcia-skew-exponent/). lean checked
 - proved: every finite group admitting a skew hadamard difference set is a p-group (garcia, arxiv 2606.13536, conjecture 2.9). [link](garcia-skew-p-groups/). lean checked
 - proved: every admissible even-degree square image of the seventh dickson polynomial is a paley-type partial difference set (ding, pott and wang, arxiv 1305.1831, conclusions item 3). [link](dickson-seven-even/). exact check, not lean checked yet
 - proved: all geometric monodromy groups in the characteristic-three rank-seven family, with a conceptual proof of its ree specialization (katz, rojas-león and tiep, remark 31.8). [link](krlt-rank-seven-specializations/). exact check, not lean checked yet

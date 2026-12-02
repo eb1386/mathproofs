@@ -89,3 +89,7 @@ lean_lib «dickson-seven-even» where
 @[default_target]
 lean_lib «garcia-skew-p-groups» where
   roots := #[`«garcia-skew-p-groups».Proof]
+
+@[default_target]
+lean_lib «garcia-skew-exponent» where
+  roots := #[`«garcia-skew-exponent».Proof]
