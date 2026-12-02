@@ -109,3 +109,7 @@ lean_lib «dao-nair-bad-vertices» where
 @[default_target]
 lean_lib «dao-nair-mixed-complement» where
   roots := #[`«dao-nair-mixed-complement».Proof]
+
+@[default_target]
+lean_lib «ficarra-iterated-gradients» where
+  roots := #[`«ficarra-iterated-gradients».Proof]

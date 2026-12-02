@@ -1,0 +1,729 @@
+module
+
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Combinatorics.SetFamily.Shadow
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Algebra.MvPolynomial.PDeriv
+
+@[expose] public section
+
+/-! Iterated lower shadows of a squarefree monomial family split at a chosen label. -/
+
+namespace FicarraGradient
+
+open Finset
+open scoped FinsetFamily
+
+variable {α : Type*} [DecidableEq α]
+abbrev Family (α : Type*) := Finset (Finset α)
+
+/-- Multiply each squarefree generator by a fresh variable. -/
+def adjoin (x : α) (J : Family α) : Family α := J.image (insert x)
+
+private theorem shadow_union (r : ℕ) (J L : Family α) :
+    ∂^[r] (J ∪ L) = ∂^[r] J ∪ ∂^[r] L := by
+  ext t
+  simp only [mem_shadow_iterate_iff_exists_mem_card_add, mem_union]
+  aesop
+
+private theorem shadow_free {x : α} {J : Family α} (hJ : ∀ j ∈ J, x ∉ j)
+    {r : ℕ} {t : Finset α} (ht : t ∈ ∂^[r] J) : x ∉ t := by
+  obtain ⟨j, hj, htj, _⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp ht
+  exact fun hx => hJ j hj (htj hx)
+
+private theorem shadow_adjoin (x : α) (J : Family α)
+    (hJ : ∀ j ∈ J, x ∉ j) (r : ℕ) :
+    ∂^[r+1] (adjoin x J) = adjoin x (∂^[r+1] J) ∪ ∂^[r] J := by
+  ext t
+  constructor
+  · intro ht
+    obtain ⟨_, hs, hts, hcard⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp ht
+    obtain ⟨j, hj, rfl⟩ := mem_image.mp hs
+    rw [card_insert_of_notMem (hJ j hj)] at hcard
+    by_cases hx : x ∈ t
+    · apply mem_union_left
+      refine mem_image.mpr ⟨t.erase x, ?_, insert_erase hx⟩
+      apply mem_shadow_iterate_iff_exists_mem_card_add.mpr
+      refine ⟨j, hj, ?_, ?_⟩
+      · intro y hy
+        exact (mem_insert.mp (hts (mem_of_mem_erase hy))).resolve_left (ne_of_mem_erase hy)
+      · have h := card_erase_add_one hx
+        omega
+    · apply mem_union_right
+      refine mem_shadow_iterate_iff_exists_mem_card_add.mpr ⟨j, hj, ?_, by omega⟩
+      intro y hy
+      exact (mem_insert.mp (hts hy)).resolve_left (fun e => hx (e ▸ hy))
+  · intro ht
+    rcases mem_union.mp ht with ht | ht
+    · obtain ⟨u, hu, rfl⟩ := mem_image.mp ht
+      have hxu := shadow_free hJ hu
+      obtain ⟨j, hj, huj, hc⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp hu
+      refine mem_shadow_iterate_iff_exists_mem_card_add.mpr
+        ⟨insert x j, mem_image_of_mem _ hj, insert_subset_insert _ huj, ?_⟩
+      rw [card_insert_of_notMem hxu, card_insert_of_notMem (hJ j hj)]
+      omega
+    · obtain ⟨j, hj, htj, hc⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp ht
+      refine mem_shadow_iterate_iff_exists_mem_card_add.mpr
+        ⟨insert x j, mem_image_of_mem _ hj, htj.trans (subset_insert _ _), ?_⟩
+      rw [card_insert_of_notMem (hJ j hj)]
+      omega
+
+/-- In the (r+1)-st gradient the branch without x is the r-th gradient of J ∪ ∂L. -/
+theorem split_shadow (x : α) (J L : Family α) (hJ : ∀ j ∈ J, x ∉ j) (r : ℕ) :
+    ∂^[r+1] (adjoin x J ∪ L) =
+      adjoin x (∂^[r+1] J) ∪ ∂^[r] (J ∪ ∂ L) := by
+  rw [shadow_union, shadow_adjoin x J hJ, shadow_union, union_assoc,
+    Function.iterate_succ_apply Finset.shadow r L]
+
+/-- The two lists of generators are disjoint when x occurs in neither smaller family. -/
+theorem branches_disjoint (x : α) (J L : Family α) (hJ : ∀ j ∈ J, x ∉ j)
+    (hL : ∀ l ∈ L, x ∉ l) (r : ℕ) :
+    Disjoint (adjoin x (∂^[r+1] J)) (∂^[r] (J ∪ ∂ L)) := by
+  apply disjoint_left.mpr
+  intro t ht hu
+  obtain ⟨u, _, rfl⟩ := mem_image.mp ht
+  apply shadow_free (J := J ∪ ∂ L) (x := x) ?_ hu (mem_insert_self x u)
+  intro s hs
+  rcases mem_union.mp hs with h | h
+  · exact hJ s h
+  · exact shadow_free (r := 1) hL h
+
+/-- Each generator of the right branch has a divisor in the left coefficient family. -/
+theorem branch_divisor (J L : Family α) (q r : ℕ) (hr : r < q)
+    (hJ : ∀ j ∈ J, j.card = q) (hL : ∀ l ∈ L, l.card = q+1)
+    (hdiv : ∀ l ∈ L, ∃ j ∈ J, j ⊆ l) {t : Finset α}
+    (ht : t ∈ ∂^[r] (J ∪ ∂ L)) :
+    ∃ s ∈ ∂^[r+1] J, s ⊆ t := by
+  obtain ⟨u, hu, htu, hcu⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp ht
+  suffices ∃ j ∈ J, q - (r+1) ≤ (t ∩ j).card by
+    obtain ⟨j, hj, hn⟩ := this
+    obtain ⟨s, hs, hc⟩ := exists_subset_card_eq hn
+    refine ⟨s, mem_shadow_iterate_iff_exists_mem_card_add.mpr
+      ⟨j, hj, hs.trans inter_subset_right, ?_⟩, hs.trans inter_subset_left⟩
+    rw [hJ j hj, hc]
+    omega
+  rcases mem_union.mp hu with hj | hdu
+  · refine ⟨u, hj, ?_⟩
+    rw [inter_eq_left.mpr htu]
+    have := hJ u hj
+    omega
+  · obtain ⟨l, hl, hul, hcl⟩ := mem_shadow_iff_exists_mem_card_add_one.mp hdu
+    obtain ⟨j, hj, hjl⟩ := hdiv l hl
+    have hle : (t \ j).card ≤ (l \ j).card :=
+      card_le_card (sdiff_subset_sdiff (htu.trans hul) Subset.rfl)
+    rw [card_sdiff_of_subset hjl, hJ j hj, hL l hl] at hle
+    have htcard := card_sdiff_add_card_inter t j
+    have := hL l hl
+    exact ⟨j, hj, by omega⟩
+
+variable (K : Type*) [CommSemiring K]
+
+/-- The polynomial ideal generated by the squarefree monomials of a family. -/
+noncomputable def monomialIdeal (J : Family α) : Ideal (MvPolynomial α K) :=
+  Ideal.span ((fun s : Finset α => ∏ x ∈ s, MvPolynomial.X x) '' (J : Set (Finset α)))
+
+private theorem ideal_union (J L : Family α) :
+    monomialIdeal K (J ∪ L) = monomialIdeal K J ⊔ monomialIdeal K L := by
+  simp only [monomialIdeal, coe_union, Set.image_union, Ideal.span_union]
+
+private theorem ideal_adjoin (x : α) (J : Family α) (hJ : ∀ j ∈ J, x ∉ j) :
+    monomialIdeal K (adjoin x J) =
+      Ideal.span {MvPolynomial.X x} * monomialIdeal K J := by
+  rw [monomialIdeal, monomialIdeal, Ideal.span_mul_span]
+  congr 1
+  ext p
+  constructor
+  · rintro ⟨_, ht, rfl⟩
+    obtain ⟨j, hj, rfl⟩ := mem_image.mp ht
+    exact Set.mem_mul.mpr ⟨_, rfl, _, ⟨j, hj, rfl⟩, (prod_insert (hJ j hj)).symm⟩
+  · rintro ⟨_, rfl, _, ⟨j, hj, rfl⟩, rfl⟩
+    exact ⟨insert x j, mem_image_of_mem _ hj, prod_insert (hJ j hj)⟩
+
+/-- The same split as an equality of polynomial ideals. -/
+theorem split_ideal (x : α) (J L : Family α) (hJ : ∀ j ∈ J, x ∉ j) (r : ℕ) :
+    monomialIdeal K (∂^[r+1] (adjoin x J ∪ L)) =
+      Ideal.span {MvPolynomial.X x} * monomialIdeal K (∂^[r+1] J) ⊔
+        monomialIdeal K (∂^[r] (J ∪ ∂ L)) := by
+  rw [split_shadow x J L hJ, ideal_union, ideal_adjoin]
+  exact fun _ hu => shadow_free hJ hu
+
+/-- Actual ideal containment over every commutative coefficient semiring. -/
+theorem branch_ideal_le (J L : Family α) (q r : ℕ) (hr : r < q)
+    (hJ : ∀ j ∈ J, j.card = q) (hL : ∀ l ∈ L, l.card = q+1)
+    (hdiv : ∀ l ∈ L, ∃ j ∈ J, j ⊆ l) :
+    monomialIdeal K (∂^[r] (J ∪ ∂ L)) ≤ monomialIdeal K (∂^[r+1] J) := by
+  apply Ideal.span_le.mpr
+  rintro _ ⟨t, ht, rfl⟩
+  obtain ⟨s, hs, hst⟩ := branch_divisor J L q r hr hJ hL hdiv ht
+  have hm : (∏ x ∈ s, MvPolynomial.X x) ∈ monomialIdeal K (∂^[r+1] J) :=
+    Ideal.subset_span ⟨s, hs, rfl⟩
+  change (∏ x ∈ t, MvPolynomial.X x) ∈ monomialIdeal K (∂^[r+1] J)
+  rw [← prod_sdiff hst (f := fun x => (MvPolynomial.X x : MvPolynomial α K))]
+  exact Ideal.mul_mem_left _ _ hm
+
+#print axioms split_shadow
+#print axioms branches_disjoint
+#print axioms branch_divisor
+#print axioms split_ideal
+#print axioms branch_ideal_le
+
+end FicarraGradient
+
+namespace FicarraIncidence
+
+open Finset
+variable {α : Type*} [DecidableEq α]
+
+/-- The d-faces obtained from a present d-set by exchanging in a fixed new label. -/
+def signature (v : α) (A : Finset α) : Finset (Finset α) :=
+  ((insert v A).powersetCard A.card).erase A
+
+theorem card_signature {v : α} {A : Finset α} (hv : v ∉ A) :
+    (signature v A).card = A.card := by
+  have hA : A ∈ (insert v A).powersetCard A.card :=
+    mem_powersetCard.mpr ⟨subset_insert _ _, rfl⟩
+  simp [signature,card_erase_of_mem hA,card_powersetCard,card_insert_of_notMem hv,
+    Nat.choose_succ_self_right]
+
+theorem mem_signature_iff {v : α} {A B : Finset α} (hv : v ∉ A) :
+    B ∈ signature v A ↔ ∃ y ∈ A, B = insert v (A.erase y) := by
+  constructor
+  · intro h
+    obtain ⟨hne,hs⟩ := mem_erase.mp h
+    obtain ⟨hsub,hcard⟩ := mem_powersetCard.mp hs
+    have hvB : v ∈ B := by
+      by_contra hn
+      apply hne
+      apply eq_of_subset_of_card_le _ hcard.ge
+      intro z hz
+      exact (mem_insert.mp (hsub hz)).resolve_left (fun he => hn (he ▸ hz))
+    have hlt : B.card < (insert v A).card := by rw [hcard,card_insert_of_notMem hv]; omega
+    obtain ⟨y,hy,hyB⟩ := exists_mem_notMem_of_card_lt_card hlt
+    have hyv : y ≠ v := fun he => hyB (he ▸ hvB)
+    have hyA := (mem_insert.mp hy).resolve_left hyv
+    refine ⟨y,hyA,eq_of_subset_of_card_le ?_ ?_⟩
+    · intro z hz
+      rcases mem_insert.mp (hsub hz) with he|hA
+      · exact mem_insert.mpr (Or.inl he)
+      · exact mem_insert_of_mem <| mem_erase.mpr ⟨fun he => hyB (he ▸ hz),hA⟩
+    · have hv' : v ∉ A.erase y := fun h => hv (mem_of_mem_erase h)
+      rw [card_insert_of_notMem hv',card_erase_of_mem hyA,hcard]
+      have := card_pos.mpr ⟨y,hyA⟩
+      omega
+  · rintro ⟨y,hy,rfl⟩
+    apply mem_erase.mpr
+    refine ⟨fun he => hv (he ▸ mem_insert_self v _),mem_powersetCard.mpr ⟨?_,?_⟩⟩
+    · exact insert_subset_insert _ (erase_subset _ _)
+    · have hv' : v ∉ A.erase y := fun h => hv (mem_of_mem_erase h)
+      rw [card_insert_of_notMem hv',card_erase_of_mem hy]
+      have := card_pos.mpr ⟨y,hy⟩
+      omega
+
+theorem signature_supports_ne {v w : α} {A B : Finset α} {missing : Finset (Finset α)}
+    (hvw : v ≠ w) (hw : w ∉ B) (hc : A.card = B.card)
+    (hB : B ∉ missing) (ha : signature v A ⊆ missing) :
+    insert v A ≠ insert w B := by
+  intro he
+  have hwA : w ∈ A := (mem_insert.mp (he.symm ▸ mem_insert_self w B)).resolve_left hvw.symm
+  have hne : B ≠ A := fun h => hw (h.symm ▸ hwA)
+  have hsub : B ⊆ insert v A := he.symm ▸ subset_insert w B
+  exact hB (ha (mem_erase.mpr ⟨hne,mem_powersetCard.mpr ⟨hsub,hc.symm⟩⟩))
+
+private theorem common_faces {V : Type*} [DecidableEq V] {A B : Finset V} {d : ℕ}
+    (sizeA : A.card = d+1) (sizeB : B.card = d+1) (distinct : A ≠ B) :
+    (A.powersetCard d ∩ B.powersetCard d).card ≤ 1 := by
+  have small : (A ∩ B).card ≤ d := by
+    by_contra! large
+    have whole : A ∩ B = A :=
+      Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by omega)
+    have sub : A ⊆ B := fun _ hx => Finset.mem_inter.mp (whole ▸ hx) |>.2
+    exact distinct (Finset.eq_of_subset_of_card_le sub (by omega))
+  have incl : A.powersetCard d ∩ B.powersetCard d ⊆ (A ∩ B).powersetCard d := by
+    intro u hu
+    obtain ⟨huA,huB⟩ := Finset.mem_inter.mp hu
+    obtain ⟨subA,card⟩ := Finset.mem_powersetCard.mp huA
+    have subB := (Finset.mem_powersetCard.mp huB).1
+    exact Finset.mem_powersetCard.mpr
+      ⟨fun _ h => Finset.mem_inter.mpr ⟨subA h,subB h⟩, card⟩
+  calc
+    _ ≤ ((A ∩ B).powersetCard d).card := Finset.card_le_card incl
+    _ = (A ∩ B).card.choose d := Finset.card_powersetCard ..
+    _ ≤ d.choose d := Nat.choose_le_choose d small
+    _ = 1 := Nat.choose_self d
+
+theorem signature_overlap {v w : α} {A B : Finset α} {missing : Finset (Finset α)}
+    (hvw : v ≠ w) (hv : v ∉ A) (hw : w ∉ B) (hc : A.card = B.card)
+    (hB : B ∉ missing) (ha : signature v A ⊆ missing) :
+    (signature v A ∩ signature w B).card ≤ 1 := by
+  have hne := signature_supports_ne hvw hw hc hB ha
+  have hwsize : (insert w B).card = A.card+1 := by rw [card_insert_of_notMem hw,hc]
+  apply le_trans _ (common_faces (card_insert_of_notMem hv) hwsize hne)
+  apply card_le_card
+  intro D hD
+  obtain ⟨l,r⟩ := mem_inter.mp hD
+  exact mem_inter.mpr ⟨mem_of_mem_erase l,hc.symm ▸ mem_of_mem_erase r⟩
+
+theorem two_failures_private_vertex {v w : α} {A B : Finset α} {M : Finset (Finset α)}
+    (hvw : v ≠ w) (hv : v ∉ A) (hw : w ∉ B) (hc : A.card = B.card)
+    (hB : B ∉ M) (ha : signature v A ⊆ M) (hb : signature w B ⊆ M)
+    (budget : M.card ≤ 2 * A.card - 1) (degree : 2 ≤ A.card) :
+    ∃ y ∈ insert v A, (M.filter (fun m => y ∈ m)).card ≤ A.card - 1 := by
+  let P := signature v A
+  let Q := signature w B
+  have p : P.card = A.card := card_signature hv
+  have q : Q.card = A.card := (card_signature hw).trans hc.symm
+  have overlap : (P ∩ Q).card ≤ 1 := signature_overlap hvw hv hw hc hB ha
+  have inside : P ∪ Q ⊆ M := union_subset ha hb
+  have sum := card_union_add_card_inter P Q
+  have upper := card_le_card inside
+  have exhaust : P ∪ Q = M := eq_of_subset_of_card_le inside (by omega)
+  obtain ⟨D,hD⟩ := card_pos.mp (show 0 < (P ∩ Q).card by omega)
+  obtain ⟨hDP,hDQ⟩ := mem_inter.mp hD
+  obtain ⟨t,_,hDt⟩ := (mem_signature_iff hv).mp hDP
+  have hvD : v ∈ D := hDt ▸ mem_insert_self _ _
+  have hvS : v ∈ insert w B := (mem_powersetCard.mp (mem_of_mem_erase hDQ)).1 hvD
+  have hne := signature_supports_ne hvw hw hc hB ha
+  have samesize : (insert v A).card = (insert w B).card := by
+    rw [card_insert_of_notMem hv,card_insert_of_notMem hw,hc]
+  have hnsub : ¬ insert v A ⊆ insert w B := fun incl =>
+    hne (eq_of_subset_of_card_le incl samesize.ge)
+  obtain ⟨y,hy,hyS⟩ := not_subset.mp hnsub
+  have hyv : y ≠ v := fun he => hyS (he ▸ hvS)
+  have hyA := (mem_insert.mp hy).resolve_left hyv
+  let E := insert v (A.erase y)
+  have hE : E ∈ P := (mem_signature_iff hv).mpr ⟨y,hyA,rfl⟩
+  have hyE : y ∉ E := by simp [E,hyv]
+  refine ⟨y,hy,le_trans (card_le_card (t := P.erase E) ?_) ?_⟩
+  · intro F hF
+    obtain ⟨hFM,hyF⟩ := mem_filter.mp hF
+    have hFu : F ∈ P ∪ Q := exhaust.symm ▸ hFM
+    refine mem_erase.mpr ⟨fun he => hyE (he ▸ hyF),?_⟩
+    apply (mem_union.mp hFu).resolve_right
+    intro hFQ
+    exact hyS ((mem_powersetCard.mp (mem_of_mem_erase hFQ)).1 hyF)
+  · rw [card_erase_of_mem hE,p]
+
+#print axioms card_signature
+#print axioms mem_signature_iff
+#print axioms signature_supports_ne
+#print axioms signature_overlap
+#print axioms two_failures_private_vertex
+
+end FicarraIncidence
+
+/-! Recursive vertex splitting for uniform squarefree generator families. -/
+namespace FicarraFamily
+
+open Finset FicarraGradient
+open scoped FinsetFamily
+variable {α : Type*} [DecidableEq α]
+
+def Good (x : α) (A : Family α) : Prop :=
+  ∀ l ∈ A, x ∉ l → ∃ j ∈ A, x ∈ j ∧ j.erase x ⊆ l
+
+/-- Finite-family vertex splitting. The two lists generate a uniform ideal,
+so distinct members cannot properly divide each other. -/
+inductive Splits : Family α → Prop
+  | basic (A : Family α) (h : A.card ≤ 1) : Splits A
+  | node (x : α) (J L : Family α) (q : ℕ)
+      (jfree : ∀ u ∈ J, x ∉ u) (lfree : ∀ u ∈ L, x ∉ u)
+      (jrank : ∀ u ∈ J, u.card = q) (lrank : ∀ u ∈ L, u.card = q+1)
+      (divides : ∀ l ∈ L, ∃ j ∈ J, j ⊆ l)
+      (left : Splits J) (right : Splits L) : Splits (adjoin x J ∪ L)
+
+private theorem rank_shadow {q r : ℕ} {A : Family α}
+    (h : ∀ u ∈ A, u.card = q) : ∀ u ∈ ∂^[r] A, u.card = q-r := by
+  intro u hu
+  obtain ⟨s, hs, _, hc⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp hu
+  have := h s hs
+  omega
+
+private theorem free_shadow {x : α} {r : ℕ} {A : Family α}
+    (h : ∀ u ∈ A, x ∉ u) : ∀ u ∈ ∂^[r] A, x ∉ u := by
+  intro u hu
+  obtain ⟨s, hs, hus, _⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp hu
+  exact fun hx => h s hs (hus hx)
+
+private theorem splits_zero (A : Family α) (h : ∀ u ∈ A, u.card = 0) : Splits A := by
+  apply Splits.basic
+  exact card_le_one.mpr fun a ha b hb =>
+    (card_eq_zero.mp (h a ha)).trans (card_eq_zero.mp (h b hb)).symm
+
+private theorem splits_one (A : Family α) (h : ∀ u ∈ A, u.card = 1) : Splits A := by
+  induction A using Finset.induction_on with
+  | empty => exact Splits.basic _ (by simp)
+  | insert s A hs ih =>
+    obtain ⟨x, rfl⟩ := card_eq_one.mp (h s (mem_insert_self s A))
+    have hA : ∀ u ∈ A, u.card = 1 := fun u hu => h u (mem_insert_of_mem hu)
+    have hx : ∀ u ∈ A, x ∉ u := by
+      intro u hu hxu
+      obtain ⟨y,rfl⟩ := card_eq_one.mp (hA u hu)
+      obtain rfl := mem_singleton.mp hxu
+      exact hs hu
+    have hsplit := Splits.node x ({∅} : Family α) A 0 (by simp)
+      hx (by simp) hA (fun u _ => ⟨∅, by simp, empty_subset u⟩)
+      (Splits.basic _ (by simp)) (ih hA)
+    simpa [adjoin] using hsplit
+
+/-- A present d-set contains a point with few missing incidences, since each missing
+d-set accounts for at most d-1 of its points. -/
+theorem low_incidence {q : ℕ} {M : Family α} {u : Finset α}
+    (hr : u.card = q+2) (hM : ∀ m ∈ M, m.card = q+2) (hu : u ∉ M)
+    (budget : M.card ≤ 2*q+3) :
+    ∃ x ∈ u, (M.filter (fun m => x ∈ m)).card ≤ 2*q+1 := by
+  by_contra! h
+  have count : (∑ x ∈ u, (M.filter (fun m => x ∈ m)).card) =
+      ∑ m ∈ M, (u.filter (fun x => x ∈ m)).card := by
+    simp only [Finset.card_filter]
+    rw [sum_comm]
+  have per : ∀ m ∈ M, (u.filter (fun x => x ∈ m)).card ≤ q+1 := by
+    intro m hm
+    have hss := filter_subset (fun x => x ∈ m) u
+    by_contra! hg
+    have eq := eq_of_subset_of_card_le hss (by omega)
+    have hum : u ⊆ m := by
+      intro x hx
+      rw [← eq] at hx
+      exact (mem_filter.mp hx).2
+    exact hu ((eq_of_subset_of_card_le hum (by rw [hM m hm, hr])) ▸ hm)
+  have lower : (∑ _x ∈ u, (2*q+2)) ≤ ∑ x ∈ u, (M.filter (fun m => x ∈ m)).card :=
+    sum_le_sum fun x hx => h x hx
+  have upper := sum_le_sum per
+  rw [count] at lower
+  simp only [sum_const, nsmul_eq_mul, hr] at lower upper
+  have hb := Nat.mul_le_mul_right (q+1) budget
+  nlinarith
+
+/-- The core induction consumes the good, low-incidence vertex furnished by the
+dense-family selection lemma. Each recursive call has one fewer ground point. -/
+theorem induction_from_selection
+    (select : ∀ (V : Finset α) (A : Family α) (q : ℕ),
+      A ⊆ V.powersetCard (q+2) → A.Nonempty →
+      (V.powersetCard (q+2) \ A).card ≤ 2*q+3 →
+      ∃ x ∈ V, Good x A ∧
+        ((V.powersetCard (q+2) \ A).filter (fun m => x ∈ m)).card ≤ 2*q+1)
+    (V : Finset α) (A : Family α) (d r : ℕ)
+    (onV : A ⊆ V.powersetCard d) (budget : (V.powersetCard d \ A).card ≤ 2*d-1) :
+    Splits (∂^[r] A) := by
+  classical
+  generalize hsize : V.card = size
+  induction size using Nat.strong_induction_on generalizing V A d r with
+  | ind size ih =>
+    have hA : ∀ u ∈ A, u.card = d := fun _ hu => (mem_powersetCard.mp (onV hu)).2
+    have hrank := rank_shadow (r := r) hA
+    by_cases h0 : d-r=0
+    · exact splits_zero _ (fun u hu => (hrank u hu).trans h0)
+    by_cases h1 : d-r=1
+    · exact splits_one _ (fun u hu => (hrank u hu).trans h1)
+    obtain ⟨q, rfl⟩ : ∃ q, d=q+2 := ⟨d-2, by omega⟩
+    by_cases hnon : A.Nonempty
+    · obtain ⟨x, hx, good, low⟩ := select V A q onV hnon (by omega)
+      let W := V.erase x
+      let J := (W.powersetCard (q+1)).filter (fun j => insert x j ∈ A)
+      let L := A.filter (fun l => x ∉ l)
+      let H := J ∪ ∂ L
+      have hW : W.card < size := by
+        dsimp [W]
+        have := card_erase_add_one hx
+        omega
+      have jW : J ⊆ W.powersetCard (q+1) := filter_subset _ _
+      have lW : L ⊆ W.powersetCard (q+2) := by
+        intro l hl
+        obtain ⟨ha, hxl⟩ := mem_filter.mp hl
+        obtain ⟨hsub,hc⟩ := mem_powersetCard.mp (onV ha)
+        exact mem_powersetCard.mpr ⟨subset_erase.mpr ⟨hsub,hxl⟩,hc⟩
+      have jrank : ∀ j ∈ J, j.card = q+1 := fun _ hu => (mem_powersetCard.mp (jW hu)).2
+      have lrank : ∀ l ∈ L, l.card = q+2 := fun _ hu => (mem_powersetCard.mp (lW hu)).2
+      have jf : ∀ j ∈ J, x ∉ j := fun _ hu hxj =>
+        (notMem_erase x V) ((mem_powersetCard.mp (jW hu)).1 hxj)
+      have lf : ∀ l ∈ L, x ∉ l := fun _ hu => (mem_filter.mp hu).2
+      have jfrom {a : Finset α} (ha : a ∈ A) (hxa : x ∈ a) : a.erase x ∈ J := by
+        refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨?_, ?_⟩, by simpa [insert_erase hxa]⟩
+        · exact erase_subset_erase x (mem_powersetCard.mp (onV ha)).1
+        · have := card_erase_add_one hxa
+          have := hA a ha
+          omega
+      have form : A = adjoin x J ∪ L := by
+        ext a
+        constructor
+        · intro ha
+          by_cases hxa : x ∈ a
+          · exact mem_union_left _ (mem_image.mpr ⟨a.erase x, jfrom ha hxa, insert_erase hxa⟩)
+          · exact mem_union_right _ (mem_filter.mpr ⟨ha,hxa⟩)
+        · intro hh
+          rcases mem_union.mp hh with hh | hh
+          · obtain ⟨j, hj, rfl⟩ := mem_image.mp hh
+            exact (mem_filter.mp hj).2
+          · exact (mem_filter.mp hh).1
+      have div : ∀ l ∈ L, ∃ j ∈ J, j ⊆ l := by
+        intro l hl
+        obtain ⟨j,hj,hxj,hsub⟩ := good l (mem_filter.mp hl).1 (lf l hl)
+        exact ⟨j.erase x, jfrom hj hxj, hsub⟩
+      have hWsub : W ⊆ V := erase_subset _ _
+      have jbudget : (W.powersetCard (q+1) \ J).card ≤ 2*(q+1)-1 := by
+        apply le_trans (card_le_card_of_injOn (insert x) (t :=
+          (V.powersetCard (q+2) \ A).filter (fun m => x ∈ m)) ?_ ?_) (by omega)
+        · intro j hj
+          obtain ⟨hwm,hmiss⟩ := mem_sdiff.mp hj
+          obtain ⟨hsub,hc⟩ := mem_powersetCard.mp hwm
+          have hnx : x ∉ j := fun h => notMem_erase x V (hsub h)
+          exact mem_filter.mpr ⟨mem_sdiff.mpr ⟨mem_powersetCard.mpr
+            ⟨insert_subset hx (hsub.trans hWsub), by rw [card_insert_of_notMem hnx, hc]⟩,
+            fun ha => hmiss (mem_filter.mpr ⟨hwm,ha⟩)⟩, mem_insert_self _ _⟩
+        · intro j hj s hs he
+          have free {t} (ht : t ∈ W.powersetCard (q+1) \ J) : x ∉ t :=
+            fun h => notMem_erase x V ((mem_powersetCard.mp (mem_sdiff.mp ht).1).1 h)
+          simpa [erase_insert (free hj), erase_insert (free hs)] using
+            congrArg (fun u : Finset α => u.erase x) he
+      have hWmem : H ⊆ W.powersetCard (q+1) := by
+        intro t ht
+        rcases mem_union.mp ht with hj | hs
+        · exact jW hj
+        · obtain ⟨l,hl,hsub,hc⟩ := mem_shadow_iff_exists_mem_card_add_one.mp hs
+          have := lrank l hl
+          exact mem_powersetCard.mpr ⟨hsub.trans (mem_powersetCard.mp (lW hl)).1, by omega⟩
+      have hbudget : (W.powersetCard (q+1) \ H).card ≤ 2*(q+1)-1 :=
+        (card_le_card (sdiff_subset_sdiff Subset.rfl subset_union_left)).trans jbudget
+      have lbudget : (W.powersetCard (q+2) \ L).card ≤ 2*(q+2)-1 := by
+        apply le_trans (card_le_card (t := V.powersetCard (q+2) \ A) ?_) budget
+        intro t ht
+        obtain ⟨hwm,hmiss⟩ := mem_sdiff.mp ht
+        obtain ⟨hsub,hc⟩ := mem_powersetCard.mp hwm
+        exact mem_sdiff.mpr ⟨mem_powersetCard.mpr ⟨hsub.trans hWsub,hc⟩, fun ha =>
+          hmiss (mem_filter.mpr ⟨ha,fun h => notMem_erase x V (hsub h)⟩)⟩
+      cases r with
+      | zero =>
+        change Splits A
+        rw [form]
+        exact Splits.node x J L (q+1) jf lf jrank lrank div
+          (ih W.card hW W J (q+1) 0 jW jbudget rfl)
+          (ih W.card hW W L (q+2) 0 lW lbudget rfl)
+      | succ r =>
+        rw [form, split_shadow x J L jf]
+        have hfree : ∀ u ∈ H, x ∉ u := fun _ hu hx' =>
+          notMem_erase x V ((mem_powersetCard.mp (hWmem hu)).1 hx')
+        have hrH := rank_shadow (r := r) (fun u hu => (mem_powersetCard.mp (hWmem hu)).2)
+        apply Splits.node x _ _ ((q+1)-(r+1)) (free_shadow jf) (free_shadow hfree)
+          (rank_shadow jrank)
+        · intro u hu
+          have := hrH u hu
+          omega
+        · exact fun _ hu => branch_divisor J L (q+1) r (by omega) jrank lrank div hu
+        · exact ih W.card hW W J (q+1) (r+1) jW jbudget rfl
+        · exact ih W.card hW W H (q+1) r hWmem hbudget rfl
+    · simp only [not_nonempty_iff_eq_empty.mp hnon, shadow_iterate_empty]
+      exact Splits.basic _ (by simp)
+
+#print axioms low_incidence
+#print axioms induction_from_selection
+
+end FicarraFamily
+
+/-! Partial polynomial derivatives of squarefree generators and of their ideal. -/
+
+namespace FicarraGradient
+
+open Finset MvPolynomial
+open scoped FinsetFamily
+
+variable {α : Type*} [DecidableEq α] (K : Type*) [CommSemiring K]
+
+noncomputable abbrev word (s : Finset α) : MvPolynomial α K := ∏ x ∈ s, X x
+
+private theorem pderiv_word_out (x : α) (s : Finset α) (hx : x ∉ s) :
+    pderiv x (word K s) = 0 := by
+  induction s using Finset.induction_on with
+  | empty => exact pderiv_one
+  | insert y s hy ih =>
+    have hxy : x ≠ y := fun eq => hx (eq ▸ mem_insert_self y s)
+    have hs : x ∉ s := fun h => hx (mem_insert_of_mem h)
+    simp [word, prod_insert hy, pderiv_X_of_ne hxy.symm, ih hs]
+
+/-- The partial derivative of a squarefree generator deletes exactly the selected letter. -/
+theorem pderiv_squarefree (x : α) (s : Finset α) :
+    pderiv x (∏ y ∈ s, (X y : MvPolynomial α K)) =
+      if x ∈ s then ∏ y ∈ s.erase x, X y else 0 := by
+  by_cases hx : x ∈ s
+  · rw [ite_eq_left hx]
+    have decomp : word K s = X x * word K (s.erase x) := by
+      exact (mul_prod_erase s (fun i => (X i : MvPolynomial α K)) hx).symm
+    change pderiv x (word K s) = _
+    rw [decomp, pderiv_mul, pderiv_X_self, pderiv_word_out K _ _ (notMem_erase _ _)]
+    simp
+  · rw [ite_eq_right hx]
+    exact pderiv_word_out K x s hx
+
+/-- The source's gradient computed from the displayed squarefree generator family. -/
+noncomputable def generatorGradient (A : Family α) : Ideal (MvPolynomial α K) :=
+  Ideal.span {p | ∃ s ∈ A, ∃ x : α, p = pderiv x (word K s)}
+
+/-- The gradient formed using partial derivatives of all ideal elements. -/
+noncomputable def gradient (I : Ideal (MvPolynomial α K)) : Ideal (MvPolynomial α K) :=
+  Ideal.span {p | ∃ f ∈ I, ∃ x : α, p = pderiv x f}
+
+theorem generatorGradient_eq (A : Family α) :
+    generatorGradient K A = monomialIdeal K (∂ A) := by
+  apply le_antisymm
+  · apply Ideal.span_le.mpr
+    rintro _ ⟨s, hs, x, rfl⟩
+    rw [show pderiv x (word K s) = _ from pderiv_squarefree K x s]
+    split_ifs with hx
+    · exact Ideal.subset_span ⟨s.erase x, erase_mem_shadow hs hx, rfl⟩
+    · exact Ideal.zero_mem _
+  · apply Ideal.span_le.mpr
+    rintro _ ⟨t, ht, rfl⟩
+    obtain ⟨s, hs, x, hx, rfl⟩ := mem_shadow_iff.mp ht
+    apply Ideal.subset_span
+    refine ⟨s, hs, x, ?_⟩
+    symm
+    simpa [hx] using pderiv_squarefree K x s
+
+theorem gradient_eq (A : Family α) (positive : ∀ s ∈ A, s.Nonempty) :
+    gradient K (monomialIdeal K A) = monomialIdeal K (∂ A) := by
+  have inclusion : monomialIdeal K A ≤ monomialIdeal K (∂ A) := by
+    apply Ideal.span_le.mpr
+    rintro _ ⟨s, hs, rfl⟩
+    obtain ⟨x, hx⟩ := positive s hs
+    change (∏ i ∈ s, (X i : MvPolynomial α K)) ∈ monomialIdeal K (∂ A)
+    rw [← mul_prod_erase s (fun i => (X i : MvPolynomial α K)) hx]
+    exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨s.erase x, erase_mem_shadow hs hx, rfl⟩)
+  apply le_antisymm
+  · apply Ideal.span_le.mpr
+    rintro _ ⟨f, hf, x, rfl⟩
+    induction hf using Submodule.span_induction with
+    | mem _ h =>
+      obtain ⟨s, hs, rfl⟩ := h
+      rw [← generatorGradient_eq K A]
+      exact Ideal.subset_span ⟨s, hs, x, rfl⟩
+    | zero => simp
+    | add f g _ _ hf hg => exact (map_add (pderiv x) f g) ▸ Ideal.add_mem _ hf hg
+    | smul f g hg ih =>
+      change pderiv x (f * g) ∈ _
+      rw [pderiv_mul]
+      exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ (inclusion hg)) (Ideal.mul_mem_left _ _ ih)
+  · rw [← generatorGradient_eq K A]
+    apply Ideal.span_le.mpr
+    rintro _ ⟨s, hs, x, rfl⟩
+    exact Ideal.subset_span ⟨word K s, Ideal.subset_span ⟨s, hs, rfl⟩, x, rfl⟩
+
+/-- All gradient iterates through the generator degree equal the iterated monomial shadows. -/
+theorem iterate_gradient_eq (A : Family α) (d j : ℕ) (uniform : ∀ s ∈ A, s.card = d)
+    (bound : j ≤ d) :
+    (gradient K)^[j] (monomialIdeal K A) = monomialIdeal K (∂^[j] A) := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih (by omega)]
+    apply gradient_eq
+    intro t ht
+    obtain ⟨s, hs, _, hc⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp ht
+    have := uniform s hs
+    exact Finset.card_pos.mp (by omega)
+
+#print axioms pderiv_squarefree
+#print axioms generatorGradient_eq
+#print axioms gradient_eq
+#print axioms iterate_gradient_eq
+
+end FicarraGradient
+
+namespace FicarraFamily
+
+open Finset FicarraGradient FicarraIncidence
+open scoped FinsetFamily
+
+variable {α : Type*} [DecidableEq α]
+
+private theorem failure_witness {V : Finset α} {A : Family α} {d : ℕ} {v : α}
+    (onV : A ⊆ V.powersetCard d) (hv : v ∈ V) (failed : ¬Good v A) :
+    ∃ u ∈ A, v ∉ u ∧ signature v u ⊆ V.powersetCard d \ A := by
+  classical
+  unfold Good at failed
+  push Not at failed
+  obtain ⟨u,hu,hvu,hfail⟩ := failed
+  obtain ⟨hus,hcu⟩ := mem_powersetCard.mp (onV hu)
+  refine ⟨u,hu,hvu,?_⟩
+  intro t ht
+  obtain ⟨y,hy,rfl⟩ := (mem_signature_iff hvu).mp ht
+  have hve : v ∉ u.erase y := fun h => hvu (mem_of_mem_erase h)
+  have he := card_erase_add_one hy
+  refine mem_sdiff.mpr ⟨mem_powersetCard.mpr ⟨insert_subset hv ((erase_subset _ _).trans hus),
+    by rw [card_insert_of_notMem hve, he, hcu]⟩, ?_⟩
+  intro hi
+  apply hfail _ hi (mem_insert_self _ _)
+  simpa [erase_insert hve] using (erase_subset y u)
+
+/-- No full-support convention is necessary in the selection theorem. -/
+theorem select_variable (V : Finset α) (A : Family α) (q : ℕ)
+    (onV : A ⊆ V.powersetCard (q+2)) (nonempty : A.Nonempty)
+    (budget : (V.powersetCard (q+2) \ A).card ≤ 2*q+3) :
+    ∃ x ∈ V, Good x A ∧
+      ((V.powersetCard (q+2) \ A).filter (fun m => x ∈ m)).card ≤ 2*q+1 := by
+  classical
+  let M := V.powersetCard (q+2) \ A
+  change M.card ≤ 2*q+3 at budget
+  change ∃ x ∈ V, Good x A ∧ (M.filter (fun m => x ∈ m)).card ≤ 2*q+1
+  have outside {u} (hu : u ∈ A) : u ∉ M := fun hm => (mem_sdiff.mp hm).2 hu
+  have rank {u} (hu : u ∈ A) : u.card = q+2 := (mem_powersetCard.mp (onV hu)).2
+  have avg {u} (hu : u ∈ A) :
+      ∃ x ∈ u, (M.filter (fun m => x ∈ m)).card ≤ 2*q+1 :=
+    low_incidence (rank hu) (fun _ hm => (mem_powersetCard.mp (mem_sdiff.mp hm).1).2)
+      (outside hu) budget
+  by_cases allgood : ∀ x ∈ V, Good x A
+  · obtain ⟨u,hu⟩ := nonempty
+    obtain ⟨x,hxu,hc⟩ := avg hu
+    have hx := (mem_powersetCard.mp (onV hu)).1 hxu
+    exact ⟨x,hx,allgood x hx,hc⟩
+  push Not at allgood
+  obtain ⟨v,hv,badv⟩ := allgood
+  obtain ⟨u,hu,hvu,missu⟩ := failure_witness onV hv badv
+  obtain ⟨w,hwu,low⟩ := avg hu
+  have hw := (mem_powersetCard.mp (onV hu)).1 hwu
+  by_cases goodw : Good w A
+  · exact ⟨w, hw, goodw, low⟩
+  obtain ⟨s,hs,hws,misss⟩ := failure_witness onV hw goodw
+  obtain ⟨y,hy,hcount⟩ := two_failures_private_vertex
+    (show v ≠ w from fun eq => hvu (eq ▸ hwu)) hvu hws ((rank hu).trans (rank hs).symm)
+    (outside hs) missu misss (by rw [rank hu]; omega) (by rw [rank hu]; omega)
+  have hyV := insert_subset hv (mem_powersetCard.mp (onV hu)).1 hy
+  rw [rank hu] at hcount
+  refine ⟨y, hyV, ?_, by omega⟩
+  by_contra bady
+  obtain ⟨t,ht,hyt,misst⟩ := failure_witness onV hyV bady
+  have sub : signature y t ⊆ M.filter (fun m => y ∈ m) := by
+    intro m hm
+    obtain ⟨z,_,hz⟩ := (mem_signature_iff hyt).mp hm
+    exact mem_filter.mpr ⟨misst hm, hz ▸ mem_insert_self _ _⟩
+  have hh := card_le_card sub
+  rw [card_signature hyt, rank ht] at hh
+  omega
+
+/-- Every iterated shadow of every dense uniform family is vertex splittable. -/
+theorem every_shadow_splits (V : Finset α) (A : Family α) (d r : ℕ)
+    (onV : A ⊆ V.powersetCard d) (budget : (V.powersetCard d \ A).card ≤ 2*d-1) :
+    Splits (∂^[r] A) :=
+  induction_from_selection select_variable V A d r onV budget
+
+/-- Actual polynomial-ideal gradients have uniformly generated vertex-splitting
+certificates in every order through the initial degree. -/
+theorem all_squarefree_gradients (K : Type*) [CommSemiring K]
+    (V : Finset α) (A : Family α) (d r : ℕ)
+    (onV : A ⊆ V.powersetCard d) (budget : (V.powersetCard d \ A).card ≤ 2*d-1)
+    (bound : r ≤ d) :
+    ∃ B : Family α, Splits B ∧ (∀ u ∈ B, u.card = d-r) ∧
+      (gradient K)^[r] (monomialIdeal K A) = monomialIdeal K B := by
+  have uniform : ∀ s ∈ A, s.card = d := fun _ hs => (mem_powersetCard.mp (onV hs)).2
+  refine ⟨∂^[r] A, every_shadow_splits V A d r onV budget, ?_,
+    iterate_gradient_eq K A d r uniform bound⟩
+  intro u hu
+  obtain ⟨s, hs, _, hc⟩ := mem_shadow_iterate_iff_exists_mem_card_add.mp hu
+  have := uniform s hs
+  omega
+
+#print axioms select_variable
+#print axioms every_shadow_splits
+#print axioms all_squarefree_gradients
+
+end FicarraFamily

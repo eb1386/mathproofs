@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: every gradient of a dense squarefree monomial ideal is vertex splittable (ficarra, arxiv 2511.15879, section 5). lean checked for vertex splittability. [link](ficarra-iterated-gradients/)
 - proved: sharp complement-size bounds for componentwise linearity of mixed squarefree monomial ideals (đào and nair, arxiv 2611.40114, question 7.2). [link](dao-nair-mixed-complement/). exact check, not lean checked yet
 - proved: regularity spectra for graph edge ideals and higher-degree squarefree ideals with a prescribed number of bad vertices (đào and nair, arxiv 2611.40114, question 7.4). [link](dao-nair-bad-vertices/). exact check, not lean checked yet
 - disproved: đoković’s base-sequence question (arxiv 1002.4008, section 3). every ordered binary golay seed of length at least four gives four input classes with one hadamard output class. all eight length-two seeds classified. lean checked. [link](djokovic-base-map/)
