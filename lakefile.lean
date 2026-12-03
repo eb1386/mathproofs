@@ -129,3 +129,7 @@ lean_lib «cocyclic-hadamard-5-1a» where
 @[default_target]
 lean_lib «cocyclic-hadamard-68» where
   roots := #[`«cocyclic-hadamard-68».Proof]
+
+@[default_target]
+lean_lib «cocyclic-hadamard-76» where
+  roots := #[`«cocyclic-hadamard-76».Proof]
