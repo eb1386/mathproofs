@@ -1,3 +1,4 @@
+2026-12-03 added the common symmetrizing shift theorem for prime-square block lengths p² with p ≥ 5.
 2026-12-03 added the classification of the 3,335 cocyclic hadamard classes of order 76, including three self-transpose classes.
 2026-12-03 corrected the order-68 source credit for the length-34 periodic golay pairs.
 2026-12-03 added the classification of the 2,158 cocyclic hadamard classes of order 68.
