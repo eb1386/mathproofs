@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: fourteen columns determine the ordinary hadamard class of paley order 44, and thirteen can admit two inequivalent completions (khan, section 5). [link](khan-paley44-ordinary/). exact check, not lean checked yet
 - proved: every circulant williamson-type quadruple of length p² for prime p ≥ 5 has a unique common symmetrizing shift (fitzpatrick and o’keeffe, after theorem 1.1). [link](fitzpatrick-okeeffe-prime-squares/). not lean checked yet
 - proved: there are 3,335 cocyclic hadamard classes of order 76, including three equivalent to their transposes (barrera acevedo, ó catháin and dietrich, arxiv 1904.11460, section 5). [link](cocyclic-hadamard-76/). exact check, not lean checked yet
 - proved: there are 2,158 cocyclic hadamard classes of order 68 (barrera acevedo, ó catháin and dietrich, arxiv 1904.11460, section 5). [link](cocyclic-hadamard-68/). exact check, not lean checked yet

@@ -137,3 +137,7 @@ lean_lib «cocyclic-hadamard-76» where
 @[default_target]
 lean_lib «fitzpatrick-okeeffe-prime-squares» where
   roots := #[`«fitzpatrick-okeeffe-prime-squares».Proof]
+
+@[default_target]
+lean_lib «khan-paley44-ordinary» where
+  roots := #[`«khan-paley44-ordinary».Proof]
