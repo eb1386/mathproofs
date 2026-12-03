@@ -1,3 +1,4 @@
+2026-12-03 proved nonexistence of the partially transposed circulant array in conjecture 5.1(a) for every prime block size above three.
 2026-12-03 settled khan’s order-44 fixed-label erasure threshold and classified all 1,892 exceptions at width 22.
 2026-12-03 proved and lean checked lexicographic linear quotients for every gradient of every ordinary power of a complementary edge ideal with linear resolution.
 2026-12-02 proved and lean checked vertex splittability for every gradient in ficarra’s dense squarefree family.
