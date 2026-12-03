@@ -117,3 +117,7 @@ lean_lib «ficarra-iterated-gradients» where
 @[default_target]
 lean_lib «ficarra-complementary-powers» where
   roots := #[`«ficarra-complementary-powers».Proof]
+
+@[default_target]
+lean_lib «khan-paley44-erasures» where
+  roots := #[`«khan-paley44-erasures».Proof]
