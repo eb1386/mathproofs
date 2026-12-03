@@ -6,6 +6,8 @@ Exactly **2,158** ordinary Hadamard equivalence classes of order 68 contain a co
 
 An ordinary equivalence permutes and negates rows and columns independently. Rows and columns keep their separate roles. Transposing every member of one family gives a bijection onto the classes of the transposed family.
 
+The third array has an equivalent description in terms of binary periodic Golay pairs. In the cyclic group ring on $C_{17} \times C_2$, write $u$ for the generator of $C_2$ and set $A=W+uZ$ and $B=X-uY$. Expanding $AA^*+BB^*=68$ gives the two third-array Gram equations below. Crnković, Dumičić Danilović, Egan and Švob classified the length-34 pairs into 373 equivalence classes in 2022. Lumsden, Kotsireas and Bright independently confirmed that count. The 732 here count the resulting matrices under signed row and column equivalence. The full order-68 count also includes 1,426 transposed-Ito classes. [Length-34 classification](https://doi.org/10.1007/s10801-021-01084-0) · [Independent enumeration, Table 3](https://arxiv.org/abs/2408.15611)
+
 **Verification.** The full classification has a written proof and an exact executable census, not lean checked yet. The input is generated from the five block forms in the authors' Theorem 4.5(a). The checker compares full signed graphs and can write a representative of every class. Lean verifies that the displayed four-mask example has entries ±1 and Gram matrix 68 times the identity. [Exact checker](check.py) · [Lean proof for the example](Proof.lean)
 
 ## Reproduce the census

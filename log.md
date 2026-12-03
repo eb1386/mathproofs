@@ -1,3 +1,4 @@
+2026-12-03 corrected the order-68 source credit for the length-34 periodic golay pairs.
 2026-12-03 added the classification of the 2,158 cocyclic hadamard classes of order 68.
 2026-12-03 proved nonexistence of the partially transposed circulant array in conjecture 5.1(a) for every prime block size above three.
 2026-12-03 settled khan’s order-44 fixed-label erasure threshold and classified all 1,892 exceptions at width 22.
