@@ -113,3 +113,7 @@ lean_lib «dao-nair-mixed-complement» where
 @[default_target]
 lean_lib «ficarra-iterated-gradients» where
   roots := #[`«ficarra-iterated-gradients».Proof]
+
+@[default_target]
+lean_lib «ficarra-complementary-powers» where
+  roots := #[`«ficarra-complementary-powers».Proof]

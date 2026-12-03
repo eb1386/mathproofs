@@ -1,3 +1,4 @@
+2026-12-03 proved and lean checked lexicographic linear quotients for every gradient of every ordinary power of a complementary edge ideal with linear resolution.
 2026-12-02 proved and lean checked vertex splittability for every gradient in ficarra’s dense squarefree family.
 2026-12-02 added the sharp mixed-degree thresholds for two complement conventions in question 7.2 of đào and nair.
 2026-12-02 added the exact regularity ranges at each prescribed bad-vertex count in question 7.4 of đào and nair.
