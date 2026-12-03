@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: there are 2,158 cocyclic hadamard classes of order 68 (barrera acevedo, ó catháin and dietrich, arxiv 1904.11460, section 5). [link](cocyclic-hadamard-68/). exact check, not lean checked yet
 - proved: the second circulant array in barrera acevedo, ó catháin and dietrich’s conjecture 5.1(a) cannot be hadamard (arxiv 1904.11460). [link](cocyclic-hadamard-5-1a/). lean checked
 - proved: 21 erased columns always have a unique restoration in the order-44 paley matrix, and exactly 1,892 deletions of 22 columns have two (khan, section 5). [link](khan-paley44-erasures/). exact check, not lean checked yet
 - proved: every gradient of every power of a complementary edge ideal with linear resolution has lexicographic linear quotients (ficarra, arxiv 2511.15879, section 6). lean checked for all iterated gradients and ordinary powers. [link](ficarra-complementary-powers/)
