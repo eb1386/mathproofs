@@ -149,3 +149,7 @@ lean_lib «shi-tang-paley-type» where
 @[default_target]
 lean_lib «jiang-wang-sun-index-one» where
   roots := #[`«jiang-wang-sun-index-one».Proof]
+
+@[default_target]
+lean_lib «chen-soa-index-divisibility» where
+  roots := #[`«chen-soa-index-divisibility».Proof]

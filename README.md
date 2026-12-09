@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: chen’s four-level odd-index conjecture (§5.3.3) and a factor bound for every alphabet size that does not divide the index. [link](chen-soa-index-divisibility/). lean checked
 - proved: nine factors are optimal in jiang, wang and sun’s 64-run design (example 2.2), with the exact maximum for every square prime-power alphabet. [link](jiang-wang-sun-index-one/). lean checked
 - disproved: shi and tang’s paley type conjecture after lemma 3, first at order 177148 (bernoulli, 2018). [link](shi-tang-paley-type/). exact check, not lean checked yet
 - proved: fourteen columns determine the ordinary hadamard class of paley order 44, and thirteen can admit two inequivalent completions (khan, section 5). [link](khan-paley44-ordinary/). exact check, not lean checked yet
