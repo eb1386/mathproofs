@@ -23,12 +23,14 @@ The full result is **not lean checked yet**. The 35 checked declarations include
 ## Corrected type
 
 Let $q=p^a\equiv3\pmod4$ be a prime power, $n=q+1$, and let $b$ be the four-column type of the first Paley Hadamard matrix. Let $\ell$ be the lower bound in Lemma 3 of Chenlu Shi and Boxin Tang. They conjectured that $b=\ell$ at every admissible order. Write $T=4\lfloor\sqrt q/2\rfloor$, the greatest multiple of four at most $2\sqrt q$. Then
-$$
+
+```math
  b=\begin{cases}
  \ell+1 & T>0,\quad p\mid T,\quad (n-T)/4\text{ odd},\\
  \ell   & \text{otherwise}.
  \end{cases}
-$$
+```
+
 The smallest exception has $q=3^{11}$ and $b=22039$, while $\ell=22038$. [Original conjecture, §2.3](https://doi.org/10.3150/16-BEJ891)
 
 ## Measuring four columns
@@ -41,16 +43,19 @@ For four distinct columns $S$ put $J(S)=\sum_x\prod_{i\in S}H_{xi}$. Shi and Tan
 
 Write $J=U+D$, where $D$ is the contribution of the four rows whose labels lie in $S$. In the product of these four row contributions, every off-diagonal pair occurs once in each orientation. There are six such pairs, giving product $\chi(-1)^6=1$. Therefore $D\in\{-4,0,4\}$.
 
-For a projectivity $g$ represented by $A\in\mathrm{GL}_2(q)$, write $v_{gx}=c_x A v_x$. On a row $x\notin S$, the change in sign of the four-fold product is $\epsilon=\chi(\prod_{i\in S}c_i)$, since the row scale and determinant enter to the fourth power. On an exceptional row $x\in S$, the three off-diagonal factors give instead $\epsilon\chi(\det A)$: the remaining power of $c_x$ is even. Thus the new values are $\epsilon U,\epsilon\chi(\det A)D$. Projectivities of both determinant characters exist. As a consequence the largest magnitude in this projective orbit is $|U|+|D|$. This derivation accounts for the changing diagonal terms even for nonsquare determinant.
+For a projectivity $g$ represented by $`A\in\mathrm{GL}_2(q)`$, write $`v_{gx}=c_x A v_x`$. On a row $x\notin S$, the change in sign of the four-fold product is $\epsilon=\chi(\prod_{i\in S}c_i)$, since the row scale and determinant enter to the fourth power. On an exceptional row $x\in S$, the three off-diagonal factors give instead $\epsilon\chi(\det A)$: the remaining power of $c_x$ is even. Thus the new values are $\epsilon U,\epsilon\chi(\det A)D$. Projectivities of both determinant characters exist. As a consequence the largest magnitude in this projective orbit is $|U|+|D|$. This derivation accounts for the changing diagonal terms even for nonsquare determinant.
 
 A projectivity sends three chosen labels to $\infty,0,1$. The fourth label becomes $\lambda\ne0,1$. For this representative the omitted rows remove exactly the roots and infinity. The nonexceptional sum is
-$$
+
+```math
  U=-\sum_{x\in\mathbb F_q}\chi(x(x-1)(x-\lambda)).
-$$
-This is the Frobenius trace $q+1-\#E_\lambda(\mathbb F_q)$ of the Legendre elliptic curve $E_\lambda:y^2=x(x-1)(x-\lambda)$. Its rational two-torsion makes $4\mid q+1-U$, hence $4\mid U$. From $U+D\equiv n\bmod8$ we obtain $|D|=0$ if $U\equiv n\bmod8$ and $|D|=4$ otherwise. Consequently the magnitude attainable from trace magnitude $t=|U|$ is
-$$
+```
+
+This is the Frobenius trace $q+1-\lvert E_\lambda(\mathbb F_q)\rvert$ of the Legendre elliptic curve $E_\lambda:y^2=x(x-1)(x-\lambda)$. Its rational two-torsion makes $4\mid q+1-U$, hence $4\mid U$. From $U+D\equiv n\bmod8$ we obtain $|D|=0$ if $U\equiv n\bmod8$ and $|D|=4$ otherwise. Consequently the magnitude attainable from trace magnitude $t=|U|$ is
+
+```math
  M(t)=t+4\,\mathbf 1_{(n-t)/4\ \mathrm{odd}} .
-$$
+```
 
 ## Maximization
 
