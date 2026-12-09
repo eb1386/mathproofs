@@ -1,3 +1,4 @@
+2026-12-09 added the unrestricted maximum of four for morgan’s two-block order-five question.
 2026-12-09 added the sharp maximum of eleven in morgan and uddin’s order-eight problem.
 2026-12-09 added the complete 32-run refinement profile for four coarse levels split into pairs.
 2026-12-09 corrected the display of the trace, projective coordinates and three formulas in the shi–tang proof.

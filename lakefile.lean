@@ -161,3 +161,7 @@ lean_lib «paired-levels-32» where
 @[default_target]
 lean_lib «morgan-uddin-order-eight» where
   roots := #[`«morgan-uddin-order-eight».Proof]
+
+@[default_target]
+lean_lib «morgan-order-five» where
+  roots := #[`«morgan-order-five».Proof]

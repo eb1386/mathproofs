@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: four treatments are optimal on two latin-square blocks of order five (morgan, §1.4). [link](morgan-order-five/). exact check, not lean checked yet
 - proved: eleven orthogonal pairs of order-eight latin squares are optimal (morgan and uddin, §4). [link](morgan-uddin-order-eight/). lean checked
 - proved: five fully refinable factors are optimal on 32 runs, with sharp bounds at each coarse width (tian and xu, §7). [link](paired-levels-32/). exact check, not lean checked yet
 - proved: chen’s four-level odd-index conjecture (§5.3.3) and a factor bound for every alphabet size that does not divide the index. [link](chen-soa-index-divisibility/). lean checked
