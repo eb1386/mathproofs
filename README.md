@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- disproved: boura, canteaut, jean and suder's distinct-row conjecture on five bits (eprint 2018/617, conjecture 1). [link](boura-five-minimum/). lean checked
 - proved: four treatments are optimal on two latin-square blocks of order five (morgan, §1.4). [link](morgan-order-five/). exact check, not lean checked yet
 - proved: eleven orthogonal pairs of order-eight latin squares are optimal (morgan and uddin, §4). [link](morgan-uddin-order-eight/). lean checked
 - proved: five fully refinable factors are optimal on 32 runs, with sharp bounds at each coarse width (tian and xu, §7). [link](paired-levels-32/). exact check, not lean checked yet

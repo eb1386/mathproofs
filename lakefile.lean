@@ -165,3 +165,7 @@ lean_lib «morgan-uddin-order-eight» where
 @[default_target]
 lean_lib «morgan-order-five» where
   roots := #[`«morgan-order-five».Proof]
+
+@[default_target]
+lean_lib «boura-five-minimum» where
+  roots := #[`«boura-five-minimum».Proof]
