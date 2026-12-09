@@ -181,3 +181,7 @@ lean_lib «carlet-thornburgh-adjoint-zero» where
 @[default_target]
 lean_lib «carlet-thornburgh-switched-lift» where
   roots := #[`«carlet-thornburgh-switched-lift».Proof]
+
+@[default_target]
+lean_lib «carlet-thornburgh-self-adjoint» where
+  roots := #[`«carlet-thornburgh-self-adjoint».Proof]

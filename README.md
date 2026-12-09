@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: infinitely many self-adjoint quadratic apn maps beyond gold (carlet and thornburgh, arxiv 2608.23888, open problem 5.18). [link](carlet-thornburgh-self-adjoint/). exact check, not lean checked yet
 - proved: the exclude parity adjoint and all exceptional hyperplanes for switched cubes (carlet and thornburgh, arxiv 2608.23888, proposition 6.4). [link](carlet-thornburgh-switched-lift/). exact check, not lean checked yet
 - disproved: carlet and thornburgh's near-bent indicator degree formula (arxiv 2608.23888, proposition 6.4). [link](carlet-thornburgh-adjoint-zero/). lean checked
 - proved: semibent component labels affinely span the output space (carlet and thornburgh, arxiv 2608.23888, problem 5.16). [link](carlet-thornburgh-semibent/). exact check, not lean checked yet

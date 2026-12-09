@@ -1,3 +1,4 @@
+2026-12-09 added an infinite family of non-gold self-adjoint quadratic apn maps.
 2026-12-09 added the switched-cube adjoint formula and its full root count.
 2026-12-09 added counterexamples to the near-bent indicator degree formula and the unique-zero assertion for the exclude parity adjoint.
 2026-12-09 added the affine-span bound for semibent components.
