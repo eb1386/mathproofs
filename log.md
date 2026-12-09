@@ -1,3 +1,4 @@
+2026-12-09 added the first counterexample to shi and tang’s paley type conjecture and the corrected formula.
 2026-12-03 added the ordinary paley-44 erasure threshold of 31 columns.
 2026-12-03 added the common symmetrizing shift theorem for prime-square block lengths p² with p ≥ 5.
 2026-12-03 added the classification of the 3,335 cocyclic hadamard classes of order 76, including three self-transpose classes.

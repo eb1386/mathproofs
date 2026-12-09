@@ -141,3 +141,7 @@ lean_lib «fitzpatrick-okeeffe-prime-squares» where
 @[default_target]
 lean_lib «khan-paley44-ordinary» where
   roots := #[`«khan-paley44-ordinary».Proof]
+
+@[default_target]
+lean_lib «shi-tang-paley-type» where
+  roots := #[`«shi-tang-paley-type».Proof]
