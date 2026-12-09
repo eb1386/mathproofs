@@ -157,3 +157,7 @@ lean_lib «chen-soa-index-divisibility» where
 @[default_target]
 lean_lib «paired-levels-32» where
   roots := #[`«paired-levels-32».Proof]
+
+@[default_target]
+lean_lib «morgan-uddin-order-eight» where
+  roots := #[`«morgan-uddin-order-eight».Proof]
