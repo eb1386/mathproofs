@@ -153,3 +153,7 @@ lean_lib «jiang-wang-sun-index-one» where
 @[default_target]
 lean_lib «chen-soa-index-divisibility» where
   roots := #[`«chen-soa-index-divisibility».Proof]
+
+@[default_target]
+lean_lib «paired-levels-32» where
+  roots := #[`«paired-levels-32».Proof]

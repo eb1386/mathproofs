@@ -1,3 +1,4 @@
+2026-12-09 added the complete 32-run refinement profile for four coarse levels split into pairs.
 2026-12-09 corrected the display of the trace, projective coordinates and three formulas in the shi–tang proof.
 2026-12-09 added chen’s four-level odd-index conjecture and the general alphabet divisibility bound.
 2026-12-09 added the tight factor bound for jiang, wang and sun’s 64-run example and the square prime-power family.
