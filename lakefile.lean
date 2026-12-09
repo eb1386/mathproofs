@@ -173,3 +173,7 @@ lean_lib «boura-five-minimum» where
 @[default_target]
 lean_lib «carlet-thornburgh-semibent» where
   roots := #[`«carlet-thornburgh-semibent».Proof]
+
+@[default_target]
+lean_lib «carlet-thornburgh-adjoint-zero» where
+  roots := #[`«carlet-thornburgh-adjoint-zero».Proof]

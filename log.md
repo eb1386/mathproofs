@@ -1,3 +1,4 @@
+2026-12-09 added counterexamples to the near-bent indicator degree formula and the unique-zero assertion for the exclude parity adjoint.
 2026-12-09 added the affine-span bound for semibent components.
 2026-12-09 corrected the order-eight trace formula display.
 2026-12-09 added the minimum five-bit counterexample to the distinct-row conjecture.

@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- disproved: carlet and thornburgh's near-bent indicator degree formula (arxiv 2608.23888, proposition 6.4). [link](carlet-thornburgh-adjoint-zero/). lean checked
 - proved: semibent component labels affinely span the output space (carlet and thornburgh, arxiv 2608.23888, problem 5.16). [link](carlet-thornburgh-semibent/). exact check, not lean checked yet
 - disproved: boura, canteaut, jean and suder's distinct-row conjecture on five bits (eprint 2018/617, conjecture 1). [link](boura-five-minimum/). lean checked
 - proved: four treatments are optimal on two latin-square blocks of order five (morgan, §1.4). [link](morgan-order-five/). exact check, not lean checked yet
