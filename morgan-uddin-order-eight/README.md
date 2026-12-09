@@ -30,7 +30,7 @@ $$
 and four further columns
 
 $$
-B_b=z+b x^2\quad\bigl(\operatorname{Tr}_{8/2}(b)=1\bigr).
+B_b=z+b x^2,\qquad b+b^2+b^4=1.
 $$
 
 There are four trace-one elements because the nonzero binary-linear functional $u\mapsto u+u^2+u^4$ takes the value one at $u=1$. In each fixed layer, every treatment is a Latin square. For $A_a$ the coefficient of $x$ is nonzero; for $B_b$ the squaring map is bijective and $b\ne0$. In both families the coefficient of $z$ is one. For two distinct columns in the same family, subtracting them recovers $x$ uniquely at fixed layer, then either symbol recovers $z$. Thus every symbol pair occurs once per layer.

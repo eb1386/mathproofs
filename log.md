@@ -1,3 +1,4 @@
+2026-12-09 corrected the order-eight trace formula display.
 2026-12-09 added the minimum five-bit counterexample to the distinct-row conjecture.
 2026-12-09 added the unrestricted maximum of four for morgan’s two-block order-five question.
 2026-12-09 added the sharp maximum of eleven in morgan and uddin’s order-eight problem.
