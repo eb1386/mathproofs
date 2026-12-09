@@ -145,3 +145,7 @@ lean_lib «khan-paley44-ordinary» where
 @[default_target]
 lean_lib «shi-tang-paley-type» where
   roots := #[`«shi-tang-paley-type».Proof]
+
+@[default_target]
+lean_lib «jiang-wang-sun-index-one» where
+  roots := #[`«jiang-wang-sun-index-one».Proof]
