@@ -4,13 +4,13 @@ STATUS: DISPROVED (counterexample)
 
 Proposition 6.4 of Claude Carlet and Darrion Thornburgh's arXiv:2608.23888v2 concerns a quadratic almost perfect nonlinear (APN) map $F$ on $\mathbb F_2^n$, with $n\ge4$ even. For each linear hyperplane $H$ it claims degree $n-1$ for the Boolean indicator of those output masks $b$ for which $b\cdot F|_H$ is near-bent. In the example below $n=8$. Exactly 234 masks are near-bent, and the indicator has degree **six**. A second quadratic APN map in seven variables contradicts the assertion after Theorem 5.5 that the exclude parity adjoint vanishes only at zero. [Proposition 6.4](https://arxiv.org/html/2608.23888v2#S6) · [Definition 5.1 and the assertion after Theorem 5.5](https://arxiv.org/html/2608.23888v2#S5)
 
-Use binary vectors encoded as integers, with coordinate zero the least significant bit, and use the ordinary binary dot product. Write $e_0$ for the first output basis vector. Set $H=\{x:254\cdot x=0\}$, and take
+Use binary vectors encoded as integers, with coordinate zero the least significant bit, and use the ordinary binary dot product. Write $e_0$ for the first output basis vector. Let $H$ be the hyperplane perpendicular to the mask 254. Define the quadratic map by
 
 $$
-F(x)=x_0e_0+\sum_{0\le i<j<8}c_{ij}x_ix_j .
+F(x)=x_0e_0+\sum c_{ij}x_ix_j.
 $$
 
-The 28 output vectors $c_{ij}$ in lexicographic order on $(i,j)$ are
+The sum runs over the 28 pairs of distinct indices from 0 through 7, with the smaller index first. The output vectors $c_{ij}$ in lexicographic order on $(i,j)$ are
 
 ~~~text
 7, 13, 25, 49, 97, 193, 131, 2, 50, 47, 229, 76, 128, 4,
