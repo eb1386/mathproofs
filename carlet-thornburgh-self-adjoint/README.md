@@ -4,16 +4,16 @@ STATUS: PROVED
 
 Claude Carlet and Darrion Thornburgh ask for new examples of quadratic APN maps that equal their exclude parity adjoint. This holds for an infinite family of Hiroaki Taniguchi's maps. The smallest dimension in the theorem is ten, where it gives two examples in different CCZ equivalence classes from one another and from every Gold function. [Open Problem 5.18 and Proposition 5.17, arXiv:2608.23888v2](https://arxiv.org/html/2608.23888v2#S5.SS2) · [Taniguchi's APN family](https://doi.org/10.1007/s10623-018-00598-2)
 
-Let $K=\mathbb F_{2^m}$ with $m\ge5$, $3\nmid m$, $1\le k<m$, $\gcd(k,m)=1$, and $h=2^k$. Use the pairing $\langle (u,v),(x,y)\rangle=\operatorname{Tr}(ux+vy)$ on $K^2$. Put
+Let $K=\mathbb F_{2^m}$ with $m\ge5$, $3\nmid m$, $1\le k<m$, $\gcd(k,m)=1$, and $h=2^k$. Write $T$ for the absolute trace on $K$. Use the pairing $\langle (u,v),(x,y)\rangle=T(ux+vy)$ on $K^2$. Put
 
 $$
-F_h(x,y)=(x^{h+1}+xy^h+y^{h+1},\;xy^{h^2}).
+F_h(x,y)=(x^{h+1}+xy^h+y^{h+1}, xy^{h^2}).
 $$
 
 If $m\equiv2\pmod3$, then $\varepsilon_{F_h}=F_h$. Varying $k$ gives exactly $\varphi(m)/2$ non-Gold CCZ equivalence classes in binary dimension $2m$. If $m\equiv1\pmod3$, the adjoint in these same coordinates is
 
 $$
-\varepsilon_{F_h}(x,y)=(xy^h,\;x^{h^2+1}+xy^{h^2}+y^{h^2+1}).
+\varepsilon_{F_h}(x,y)=(xy^h, x^{h^2+1}+xy^{h^2}+y^{h^2+1}).
 $$
 
 For example, let $m=5$ and $t^5=t^2+1$. At $(1,t)$ the two ten-bit maps and their respective adjoints take the values $(1+t^2+t^3,t^4)$ for $h=2$ and $(t^2+t^4,1+t+t^3+t^4)$ for $h=4$.
@@ -67,12 +67,12 @@ $$
 Make a graph with $n$ vertices named by the variables. Each monomial is an edge, colored by its output form. For any output color $c$, the coordinate of the derivative normal $P=\pi_F$ indexed by $c$ is the following homogeneous polynomial evaluated at the Frobenius coordinates:
 
 $$
-P_c=\sum_{\mathcal T}\prod_v X_v^{\,\deg_{\mathcal T}(v)-1}.
+P_c=\sum_{\mathcal T}\prod_v X_v^{\deg_{\mathcal T}(v)-1}.
 $$
 
 Here $X_v$ denotes the variable at either type of vertex; the sum runs over spanning trees using one edge of every color except $c$. To verify this, let $J$ be the Jacobian matrix of the displayed quadratic forms, so $J$ at direction $s$ represents the linear part of the derivative there. Multiply its columns by their variable. Each row of this new matrix is a sum of binary incidence rows of its edges, weighted by the product of their two variables. Delete row $c$ and column $a$ and expand the determinant by rows. A choice of $n-1$ edges contributes exactly when it forms a spanning tree: a cycle gives a row dependence; for a tree remove leaves successively in the incidence minor, starting away from $a$. The product of edge weights is $\prod_v X_v^{\deg(v)}$. Cancel the product of the retained column variables in the polynomial ring. The resulting cofactor equals $X_a P_c$, as a polynomial identity even when some coordinates of the evaluation are zero.
 
-For clarity about normalization, choose the same binary field basis for inputs and outputs, with both factors ordered alike. If $A$ sends binary coordinates to the conjugate coordinates, $J$ at an actual direction is $A J_{\rm bin} A^{-1}$. The two agree on all binary vectors by polarization, and such vectors span after scalar extension. The rank of $J_{\rm bin}$ is $n-1$ away from zero. Its adjugate equals the column of the direction times the row of the unique nonzero binary derivative normal: the possible nonzero scalar is one in $\mathbb F_2$. Under similarity the right column becomes the conjugate coordinates of the direction and the row becomes the conjugate coordinates of the trace normal, because $\operatorname{Tr}(bx)=\sum_i b^{h^i}x^{h^i}$. At least one coordinate of the direction is nonzero, so cancellation in that cofactor identifies the displayed tree polynomial with the actual normal. At zero the homogeneous polynomial vanishes.
+For clarity about normalization, choose the same binary field basis for inputs and outputs, with both factors ordered alike. If $A$ sends binary coordinates to the conjugate coordinates, $J$ at an actual direction is $A J_{\rm bin} A^{-1}$. The two agree on all binary vectors by polarization, and such vectors span after scalar extension. The rank of $J_{\rm bin}$ is $n-1$ away from zero. Its adjugate equals the column of the direction times the row of the unique nonzero binary derivative normal: the possible nonzero scalar is one in $\mathbb F_2$. Under similarity the right column becomes the conjugate coordinates of the direction and the row becomes the conjugate coordinates of the trace normal, because $T(bx)=\sum_i b^{h^i}x^{h^i}$. At least one coordinate of the direction is nonzero, so cancellation in that cofactor identifies the displayed tree polynomial with the actual normal. At zero the homogeneous polynomial vanishes.
 
 For a fixed binary output label $b$, write $f_b(s)=\langle b,P(s)\rangle\in\{0,1\}$. By the source Walsh identity, the bit $\langle b,\varepsilon(u)\rangle$ equals $\tfrac12\sum_s f_b(s)\langle u,s\rangle$ modulo two. Indeed the Walsh difference $W_P(u,b)-W_P(0,b)$ at $u\ne0$ is $-2^n+4\sum_s f_b(s)\langle u,s\rangle$. Dividing by eight gives the asserted parity, since $n\ge10$. At $u=0$ both sides vanish. Replacing $u$ by $u+v$ and expanding the xor of two bits as their integer sum minus twice their product gives the vector identity below. [Carlet–Thornburgh, proof of Lemma 5.2](https://arxiv.org/html/2608.23888v2#S5)
 

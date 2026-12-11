@@ -1,3 +1,4 @@
+2026-12-11 corrected the trace notation and spacing in the self-adjoint Taniguchi proof.
 2026-12-09 corrected the eight-variable near-bent example's quadratic formula display.
 2026-12-09 added an infinite family of non-gold self-adjoint quadratic apn maps.
 2026-12-09 added the switched-cube adjoint formula and its full root count.
