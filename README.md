@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: adjoint cycles of length thirty and the norm-one apn criterion for four-layer binomials (budaghyan, carlet and leander, eprint 2006/428, carlet and thornburgh, arxiv 2608.23888). [link](bcl-four-layer/). exact check, not lean checked yet
 - proved: periods of the exclude parity adjoint for budaghyan-carlet-leander binomials (carlet and thornburgh, arxiv 2608.23888, problems 5.10 and 5.18). [link](bcl-adjoint-dynamics/). exact check, not lean checked yet
 - proved: infinitely many self-adjoint quadratic apn maps beyond gold (carlet and thornburgh, arxiv 2608.23888, open problem 5.18). [link](carlet-thornburgh-self-adjoint/). exact check, not lean checked yet
 - proved: the exclude parity adjoint and all exceptional hyperplanes for switched cubes (carlet and thornburgh, arxiv 2608.23888, proposition 6.4). [link](carlet-thornburgh-switched-lift/). exact check, not lean checked yet

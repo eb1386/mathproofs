@@ -189,3 +189,7 @@ lean_lib «carlet-thornburgh-self-adjoint» where
 @[default_target]
 lean_lib «bcl-adjoint-dynamics» where
   roots := #[`«bcl-adjoint-dynamics».Proof]
+
+@[default_target]
+lean_lib «bcl-four-layer» where
+  roots := #[`«bcl-four-layer».Proof]

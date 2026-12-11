@@ -1,3 +1,4 @@
+2026-12-11 added the norm-one apn criterion and adjoint periods for the four-layer binomials.
 2026-12-11 added the adjoint formula and period classification for budaghyan-carlet-leander binomials.
 2026-12-11 corrected the trace notation and spacing in the self-adjoint Taniguchi proof.
 2026-12-09 corrected the eight-variable near-bent example's quadratic formula display.
