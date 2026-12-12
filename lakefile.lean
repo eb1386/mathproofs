@@ -205,3 +205,7 @@ lean_lib «apn-binomial-census» where
 @[default_target]
 lean_lib «ekp-binomial» where
   roots := #[`«ekp-binomial».Proof]
+
+@[default_target]
+lean_lib «apn-large-order» where
+  roots := #[`«apn-large-order».Proof]
