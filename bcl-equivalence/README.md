@@ -16,7 +16,7 @@ $$
 
 Within either family the count ranges over $s$ and $r$ together. Two maps at the same step are equivalent exactly when their displayed coefficient powers are conjugate under Frobenius. To compare different steps, reduce them modulo $k$ up to sign. Distinct residues up to sign give inequivalent maps. For matching residues use the step changes in the proof, then apply the fixed-step test. When both families exist in the same dimension, necessarily $n=12t$ with $\gcd(t,6)=1$. In that case every three-layer map is inequivalent to every four-layer map.
 
-The original construction gives APN maps for coefficients generating the norm-one group. We extend by scalar equivalence and count the classes. [Three-layer construction, ePrint 2006/445, Corollaries 3 and 4](https://opencryptology.org/2006/445.pdf#page=12) · [Four-layer construction, ePrint 2006/428, Theorem 1](https://opencryptology.org/2006/428.pdf#page=5) · [Joint journal article](https://doi.org/10.1109/TIT.2008.928275) · [Göloğlu and Kölsch, arXiv:2111.04197](https://arxiv.org/abs/2111.04197)
+The original constructions use generators of the norm-one group. [Bierbrauer, Theorem 1](https://doi.org/10.1007/s10623-008-9227-1) already gives the sufficient condition on coefficient powers. We recover that condition by scaling and count the equivalence classes. [Three-layer construction, ePrint 2006/445, Corollaries 3 and 4](https://opencryptology.org/2006/445.pdf#page=13) · [Four-layer construction, ePrint 2006/428, Theorem 1](https://opencryptology.org/2006/428.pdf#page=5) · [Joint journal article](https://doi.org/10.1109/TIT.2008.928275) · [Göloğlu and Kölsch, arXiv:2111.04197](https://arxiv.org/abs/2111.04197)
 
 ## Main argument
 
