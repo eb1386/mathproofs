@@ -42,14 +42,14 @@ Indeed, on each cycle its first coefficient determines the others. These $`m`$ c
 
 Let $`\omega=\zeta^b`$, let $`\chi`$ denote the quadratic character modulo $`p`$ with $`\chi(0)=0`$, and form the Gauss sum $`\gamma=\sum_{t=1}^{p-1}\chi(t)\omega^t`$. Since $`\chi(-1)=-1`$, conjugation yields $`\overline\gamma=-\gamma`$. To calculate $`|\gamma|^2`$, write the two nonzero indices in the product as $`ut`$ and $`t`$. Their character product is $`\chi(u)`$. The sum of $`\omega^{(u-1)t}`$ over $`t\ne0`$ is $`p-1`$ for $`u=1`$ and $`-1`$ otherwise. Since $`\sum_{u\ne0}\chi(u)=0`$, this gives $`|\gamma|^2=p`$ and $`\gamma^2=-p`$.
 
-The two roots of $`X^2+v`$ are the distinct numbers $`\pm p^a\gamma`$. Consequently $`M`$ is diagonalizable, and its trace is the difference of the two eigenvalue multiplicities times $`p^a\gamma`$. Those multiplicities sum to the odd dimension $`m`$. Their difference $`u`$ is therefore a nonzero odd integer with $`|u|\le m`$, and $`\operatorname{tr}(M)=up^a\gamma`$.
+The two roots of $`X^2+v`$ are the distinct numbers $`\pm p^a\gamma`$. Consequently $`M`$ is diagonalizable, and its trace is the difference of the two eigenvalue multiplicities times $`p^a\gamma`$. Those multiplicities sum to the odd dimension $`m`$. Their difference $`u`$ is therefore a nonzero odd integer with $`|u|\le m`$, and $`\mathrm{tr}(M)=up^a\gamma`$.
 
 ### Recovering one coefficient
 
 If $`gx=yh^j`$ with $`x,y`$ among the representatives, then $`g v_x=\zeta^j v_y`$. Thus a left translation enters the diagonal term at $`v_x`$ precisely for $`g=xh^jx^{-1}`$. Summing over the basis gives the second trace expression
 
 ```math
-\operatorname{tr}(M)=\sum_{j=0}^{q-1}c_j\zeta^j,\qquad
+\mathrm{tr}(M)=\sum_{j=0}^{q-1}c_j\zeta^j,\qquad
 c_j=\sum_x\tau(xh^jx^{-1}),\qquad |c_j|\le m,\quad c_0=0 .
 ```
 
