@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- disproved: the full-distance extension of alternating code equivalence (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-full-distance/). exact check, not lean checked yet
 - proved: alternating code equivalence below full distance (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-alternating/). exact check, not lean checked yet
 - proved: hermitian code equivalence without the design hypothesis (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-hermitian/). exact check, not lean checked yet
 - proved: repeated three-coordinate changes in the ten-bit hermitian apn model (bellini, arxiv 2611.18358, section vii). [link](bellini-gold-component/). exact check, not lean checked yet

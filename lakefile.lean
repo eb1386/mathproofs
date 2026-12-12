@@ -233,3 +233,7 @@ lean_lib «tz-hermitian» where
 @[default_target]
 lean_lib «tz-alternating» where
   roots := #[`«tz-alternating».Proof]
+
+@[default_target]
+lean_lib «tz-full-distance» where
+  roots := #[`«tz-full-distance».Proof]
