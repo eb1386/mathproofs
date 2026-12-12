@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: hermitian code equivalence without the design hypothesis (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-hermitian/). exact check, not lean checked yet
 - proved: repeated three-coordinate changes in the ten-bit hermitian apn model (bellini, arxiv 2611.18358, section vii). [link](bellini-gold-component/). exact check, not lean checked yet
 - proved: no distance-three hermitian switches at the two ten-bit gold spaces (bellini, arxiv 2611.18358, section vii-b). [link](bellini-gold-radius/). exact check, not lean checked yet
 - proved: bellini's hermitian orbit converse for triplicate apn maps (arxiv 2611.18358, section vii-a). [link](bellini-hermitian/). exact check, not lean checked yet

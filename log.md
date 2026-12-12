@@ -1,3 +1,4 @@
+2026-12-12 added the hermitian equivalence theorem and the sharp threshold for rank counts.
 2026-12-12 added the component theorem for repeated three-coordinate moves and the six-coordinate census.
 2026-12-12 added the complete radius-three computation for the two ten-bit gold spaces.
 2026-12-12 added the hermitian orbit converse and the linear type-64 test.

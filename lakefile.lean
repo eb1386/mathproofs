@@ -225,3 +225,7 @@ lean_lib «bellini-gold-radius» where
 @[default_target]
 lean_lib «bellini-gold-component» where
   roots := #[`«bellini-gold-component».Proof]
+
+@[default_target]
+lean_lib «tz-hermitian» where
+  roots := #[`«tz-hermitian».Proof]
