@@ -241,3 +241,7 @@ lean_lib «tz-full-distance» where
 @[default_target]
 lean_lib «tz-eight» where
   roots := #[`«tz-eight».Proof]
+
+@[default_target]
+lean_lib «tz-factors» where
+  roots := #[`«tz-factors».Proof]
