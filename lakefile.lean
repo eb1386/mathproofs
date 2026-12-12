@@ -213,3 +213,7 @@ lean_lib «apn-large-order» where
 @[default_target]
 lean_lib «apn-sparse-orders» where
   roots := #[`«apn-sparse-orders».Proof]
+
+@[default_target]
+lean_lib «bellini-hermitian» where
+  roots := #[`«bellini-hermitian».Proof]
