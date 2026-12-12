@@ -1,3 +1,4 @@
+2026-12-12 added the complete radius-three computation for the two ten-bit gold spaces.
 2026-12-12 added the hermitian orbit converse and the linear type-64 test.
 2026-12-12 added the four-term divisor bound and lowered the gold symmetry threshold to 256 in dimension twelve.
 2026-12-12 corrected the display of three cardinalities in the apn symmetry proof.

@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: no distance-three hermitian switches at the two ten-bit gold spaces (bellini, arxiv 2611.18358, section vii-b). [link](bellini-gold-radius/). exact check, not lean checked yet
 - proved: bellini's hermitian orbit converse for triplicate apn maps (arxiv 2611.18358, section vii-a). [link](bellini-hermitian/). exact check, not lean checked yet
 - proved: a four-term divisor bound and a smaller symmetry threshold for gold maps (dempwolff, 2023 and bellini, arxiv 2611.18358). [link](apn-sparse-orders/). exact check, not lean checked yet
 - proved: large odd-order graph symmetries force gold apn maps (dempwolff, 2023 and bellini, arxiv 2611.18358). [link](apn-large-order/). exact check, not lean checked yet
