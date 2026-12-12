@@ -4,7 +4,7 @@ STATUS: PROVED
 
 The exclude parity adjoint can have exact period fourteen. The first example below acts on a field of size $2^{21}$, and the same period occurs in infinitely many dimensions. Within the family, the possible periods are 1, 2, 3, 6 and 14. In another infinite set of dimensions the first adjoint fails to be APN. These distinctions also determine which of the input maps have a self-adjoint representative under extended affine equivalence.
 
-Claude Carlet and Darrion Thornburgh introduced the adjoint in Definition 5.1 of arXiv:2608.23888v2. Their Open Problems 5.18 and 5.10 ask for self-adjoint quadratic APN maps and for crooked maps whose ortho-derivatives have nonzero sums on every affine subspace of codimension two. Theorem 5.9 identifies the latter condition with the adjoint being APN. Lilya Budaghyan, Claude Carlet and Gregor Leander supplied the binomials and their APN and inequivalence results. Here we compute the adjoint and its iterates. [Questions and definitions](https://arxiv.org/html/2608.23888v2#S5) · [BCL, Corollaries 3 and 4](https://eprint.iacr.org/2006/445.pdf#page=12) · [Published construction](https://doi.org/10.1109/TIT.2008.928275)
+Claude Carlet and Darrion Thornburgh introduced the adjoint in Definition 5.1 of arXiv:2608.23888v2. Their Open Problems 5.18 and 5.10 ask for self-adjoint quadratic APN maps and for crooked maps whose ortho-derivatives have nonzero sums on every affine subspace of codimension two. Theorem 5.9 identifies the latter condition with the adjoint being APN. Lilya Budaghyan, Claude Carlet and Gregor Leander supplied the binomials and their APN and inequivalence results. Here we compute the adjoint and its iterates. [Questions and definitions](https://arxiv.org/html/2608.23888v2#S5) · [BCL, Corollaries 3 and 4](https://eprint.iacr.org/2006/445.pdf#page=13) · [Published construction](https://doi.org/10.1109/TIT.2008.928275)
 
 ## Formula and classification
 
@@ -42,6 +42,8 @@ e-d=(q^i-1)(1+2^s(1+q^i)).
 $$
 
 Dividing the first factor by $q-1$ gives 1 or $q+1$, both prime to $S$. Multiplying the second factor by $q^i$ modulo $S$ gives $q^i-2^s$. Since $ik-s$ is divisible by three and prime to $k$, its gcd with $3k$ is three. Thus $\gcd(q^i-2^s,M)=7$. We have $7\mid S$ and $7\nmid(q-1)$, so $\gcd(e-d,M)=7(q-1)$. This also shows that $r\mapsto r^{M/7}$ has kernel $U^7$ on $U$.
+
+[Bierbrauer, Theorem 1](https://doi.org/10.1007/s10623-008-9227-1) gives the positive coefficient condition. We derive it here from the generator case by scaling.
 
 Every nontrivial coset of $U^7$ in $U$ contains a generator of $U$. Relative to any generator, prescribe its exponent modulo seven and prescribe one modulo every other prime divisor of $S$. The Chinese remainder theorem gives an exponent coprime to $S$. BCL Corollary 3 gives the APN property for this generator, by almost bentness in odd dimension. Corollary 4 gives inequivalence to Gold maps. Replacing the input by $tx$ and dividing the output by $t^d$ multiplies the ratio by $t^{e-d}$. Output scaling now covers every map in our statement.
 
