@@ -253,3 +253,7 @@ lean_lib «bellini-norm» where
 @[default_target]
 lean_lib «norm-cover» where
   roots := #[`«norm-cover».Proof]
+
+@[default_target]
+lean_lib «norm-geometry» where
+  roots := #[`«norm-geometry».Proof]

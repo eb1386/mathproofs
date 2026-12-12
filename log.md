@@ -1,3 +1,4 @@
+2026-12-12 added a second bent cover, a dual hyperoval and exact packing counts.
 2026-12-12 added the projective geometry and multiplicities of multiplication projections.
 2026-12-12 added the norm projection classification and its finite geometry.
 2026-12-12 added the exact threshold for hermitian factors and the two exceptional families.
