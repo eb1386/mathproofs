@@ -249,3 +249,7 @@ lean_lib «tz-factors» where
 @[default_target]
 lean_lib «bellini-norm» where
   roots := #[`«bellini-norm».Proof]
+
+@[default_target]
+lean_lib «norm-cover» where
+  roots := #[`«norm-cover».Proof]
