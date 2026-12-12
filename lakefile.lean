@@ -209,3 +209,7 @@ lean_lib «ekp-binomial» where
 @[default_target]
 lean_lib «apn-large-order» where
   roots := #[`«apn-large-order».Proof]
+
+@[default_target]
+lean_lib «apn-sparse-orders» where
+  roots := #[`«apn-sparse-orders».Proof]

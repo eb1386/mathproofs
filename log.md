@@ -1,3 +1,4 @@
+2026-12-12 added the four-term divisor bound and lowered the gold symmetry threshold to 256 in dimension twelve.
 2026-12-12 corrected the display of three cardinalities in the apn symmetry proof.
 2026-12-12 added the large odd-order test for gold maps and the order-43 classification in fourteen dimensions.
 2026-12-12 corrected the display of the trace, norm and order notation in the apn symmetry proof.
