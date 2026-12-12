@@ -1,3 +1,4 @@
+2026-12-12 added the norm projection classification and its finite geometry.
 2026-12-12 added the exact threshold for hermitian factors and the two exceptional families.
 2026-12-12 added the field criterion and the order-eight counterexamples for odd nonprime fields.
 2026-12-12 added a family of inequivalent full-distance codes related by one right factor.
