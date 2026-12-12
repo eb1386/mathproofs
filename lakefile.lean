@@ -201,3 +201,7 @@ lean_lib «bcl-equivalence» where
 @[default_target]
 lean_lib «apn-binomial-census» where
   roots := #[`«apn-binomial-census».Proof]
+
+@[default_target]
+lean_lib «ekp-binomial» where
+  roots := #[`«ekp-binomial».Proof]

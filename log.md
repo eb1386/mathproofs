@@ -1,3 +1,4 @@
+2026-12-12 added the symmetry classification and the coefficient test for the varying ekp binomial.
 2026-12-12 corrected attribution of the sufficient coefficient condition in the joint equivalence count.
 2026-12-12 corrected attribution of the sufficient coefficient condition in the four-layer adjoint.
 2026-12-12 corrected attribution of the sufficient coefficient condition in the three-layer adjoint.
