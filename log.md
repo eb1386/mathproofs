@@ -1,3 +1,4 @@
+2026-12-12 corrected attribution of the sufficient coefficient condition in the four-layer adjoint.
 2026-12-12 corrected attribution of the sufficient coefficient condition in the three-layer adjoint.
 2026-12-12 added the classification of crooked binomials in dimensions 11 through 40.
 2026-12-12 added the joint ea and ccz classification of both binomial families.

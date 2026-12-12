@@ -48,6 +48,8 @@ $$
 
 The factor $(q^i-1)/(q-1)$ is prime to $S$, by $\gcd(i,4)=1$ and $\gcd(q^i-1,M)=q-1$. Multiplying the second factor by $q^i$ gives $q^i-h$ modulo $M$. We have $\gcd(ik-s,4k)=4$, since $ik=s\bmod4$ and $\gcd(s,k)=1$. Hence $\gcd(q^i-h,M)=15$. As $15$ divides $S$ and is prime to $q-1$, this gives $\gcd(e-d,M)=15(q-1)$. On $U$ the map $r\mapsto r^{M/15}$ has image of order fifteen and kernel $U^{15}$.
 
+[Bierbrauer, Theorem 1](https://doi.org/10.1007/s10623-008-9227-1) gives the positive coefficient condition. We derive it here from the generator case by scaling.
+
 Each class with $z$ of order fifteen contains a generator of $U$. Relative to any generator, the index of the class is a unit modulo fifteen. Prescribe this index modulo fifteen and one modulo every other prime dividing $S$. The Chinese remainder theorem gives an exponent prime to $S$. Now apply BCL Theorem 1 to the resulting generator and use scalar equivalence. Their inequivalence to Gold also transfers by these scalings. [Theorem 1 and Propositions 1–3](https://opencryptology.org/2006/428.pdf#page=5)
 
 If $z=1$ take $r=1$. Then $F$ vanishes on the subfield of size $q$, giving more than two solutions of a single derivative equation. We next construct a failing representative for each of the remaining two possible orders $\ell=3,5$. Squaring the ratio is Frobenius conjugation. It runs through all primitive roots of either order in the quotient, so one representative per order suffices.
