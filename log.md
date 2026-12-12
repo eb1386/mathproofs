@@ -1,3 +1,4 @@
+2026-12-12 corrected the display of the trace, norm and order notation in the apn symmetry proof.
 2026-12-12 corrected the display of the trace notation in the skew exponent proof.
 2026-12-12 corrected the display of the group and trace notation in the twin prime power proof.
 2026-12-12 corrected the display of the diagonal matrix in the crooked binomial census.
