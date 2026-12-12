@@ -193,3 +193,7 @@ lean_lib «bcl-adjoint-dynamics» where
 @[default_target]
 lean_lib «bcl-four-layer» where
   roots := #[`«bcl-four-layer».Proof]
+
+@[default_target]
+lean_lib «bcl-equivalence» where
+  roots := #[`«bcl-equivalence».Proof]

@@ -1,3 +1,4 @@
+2026-12-12 added the joint ea and ccz classification of both binomial families.
 2026-12-11 added the norm-one apn criterion and adjoint periods for the four-layer binomials.
 2026-12-11 added the adjoint formula and period classification for budaghyan-carlet-leander binomials.
 2026-12-11 corrected the trace notation and spacing in the self-adjoint Taniguchi proof.
