@@ -75,7 +75,7 @@ The equation $c^q A+c B=0$ in $u,v$ has coefficients in $\mathbb F_q$ because co
 Every $Q$-zero lies on this curve. Both zeros of $P$ are already zeros of $Q$. The total to discard is
 
 $$
-h=\#\{y\in K:y^4=y^q\}=2^{\gcd(m-2,2m)}=2^{\gcd(m-2,4)}.
+h=\left|\lbrace y\in K:y^4=y^q\rbrace\right|=2^{\gcd(m-2,2m)}=2^{\gcd(m-2,4)}.
 $$
 
 Indeed the fixed field after applying inverse fourth powering is the fixed field of the $(m-2)$-fold binary Frobenius.
@@ -113,7 +113,7 @@ The singular locus is finite, so no geometric component is repeated. If the sext
 The rational structure in these coordinates acts by $[X:Y:Z]\mapsto[Y^q:X^q:Z^q]$. It fixes both affine singularities and their unique preimages. It interchanges the nodes at infinity, so no point over either node is rational. As $\alpha^q=\alpha^{-1}$, the third point at infinity is rational. Therefore on the smooth projective model $C_c$ we have exactly
 
 $$
-\# C_c(\mathbb F_q)=N_c+h+1.
+\left|C_c(\mathbb F_q)\right|=N_c+h+1.
 $$
 
 The [Hasse–Weil bound](https://terrytao.wordpress.com/2014/05/02/the-bombieri-stepanov-proof-of-the-hasse-weil-bound/) gives
@@ -157,7 +157,7 @@ The polar values span $V$ by [Yoshiara, Lemma 5](https://doi.org/10.1007/s10801-
 For each nonzero linear functional $\lambda$ on $W$ put $S_\lambda=\sum_x(-1)^{\lambda(F(x))}$. Squaring the sum and grouping pairs by their difference gives $S_\lambda^2=2^n$. Every nonzero difference contributes zero by surjectivity onto $W$. Hence $S_\lambda=\pm2^m$. Character orthogonality gives
 
 $$
-2^{n-1}\#F^{-1}(0)=2^n+\sum_{\lambda\ne0}S_\lambda.
+2^{n-1}\left|F^{-1}(0)\right|=2^n+\sum_{\lambda\ne0}S_\lambda.
 $$
 
 The sum has an odd number of terms, so the right side has exact 2-adic valuation $m<n-1$. This contradiction proves the span assertion. In particular $C$ is determined by $A$, so the order of the pair equals the order of $A$.
