@@ -1,3 +1,4 @@
+2026-12-12 added the field criterion and the order-eight counterexamples for odd nonprime fields.
 2026-12-12 added a family of inequivalent full-distance codes related by one right factor.
 2026-12-12 added the sharp alternating factor bound and its two equality cases.
 2026-12-12 added the hermitian equivalence theorem and the sharp threshold for rank counts.

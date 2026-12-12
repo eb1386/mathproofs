@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: the field criterion for full-distance equivalence in order eight (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-eight/). exact check, not lean checked yet
 - disproved: the full-distance extension of alternating code equivalence (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-full-distance/). exact check, not lean checked yet
 - proved: alternating code equivalence below full distance (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-alternating/). exact check, not lean checked yet
 - proved: hermitian code equivalence without the design hypothesis (trombetti and zullo, arxiv 2001.06628, section 7). [link](tz-hermitian/). exact check, not lean checked yet
