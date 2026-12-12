@@ -1,3 +1,4 @@
+2026-12-12 added the classification of crooked binomials in dimensions 11 through 40.
 2026-12-12 added the joint ea and ccz classification of both binomial families.
 2026-12-11 added the norm-one apn criterion and adjoint periods for the four-layer binomials.
 2026-12-11 added the adjoint formula and period classification for budaghyan-carlet-leander binomials.

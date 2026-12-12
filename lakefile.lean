@@ -197,3 +197,7 @@ lean_lib «bcl-four-layer» where
 @[default_target]
 lean_lib «bcl-equivalence» where
   roots := #[`«bcl-equivalence».Proof]
+
+@[default_target]
+lean_lib «apn-binomial-census» where
+  roots := #[`«apn-binomial-census».Proof]

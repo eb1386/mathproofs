@@ -1,5 +1,6 @@
 Proofs and counterexamples to questions in mathematics, with exact verifiers.
 
+- proved: classification of crooked binomials in dimensions 11 through 40 (bierbrauer, 2009). [link](apn-binomial-census/). exact check, not lean checked yet
 - proved: exact equivalence counts and disjointness of the two budaghyan-carlet-leander apn binomial families (eprint 2006/445 and 2006/428). [link](bcl-equivalence/). exact check, not lean checked yet
 - proved: adjoint cycles of length thirty and the norm-one apn criterion for four-layer binomials (budaghyan, carlet and leander, eprint 2006/428, carlet and thornburgh, arxiv 2608.23888). [link](bcl-four-layer/). exact check, not lean checked yet
 - proved: periods of the exclude parity adjoint for budaghyan-carlet-leander binomials (carlet and thornburgh, arxiv 2608.23888, problems 5.10 and 5.18). [link](bcl-adjoint-dynamics/). exact check, not lean checked yet
